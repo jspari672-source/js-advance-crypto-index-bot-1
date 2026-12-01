@@ -24,9 +24,9 @@ jobs:
         run: pip install yfinance pandas numpy requests
 
       - name: Run Advance Crypto & Index Algo
-      run: python crypto_index_bot.py
-       
- - name: Save Bot Memory
+        run: python crypto_index_bot.py
+
+      - name: Save Bot Memory
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
