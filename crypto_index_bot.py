@@ -10,7 +10,7 @@ import yfinance as yf
 # 1. TELEGRAM & STRATEGY CONFIGURATION (JS MASTER CRYPTO & INDEX)
 # ==========================================================
 CFG = {
-    "telegram_token": "8931332082:AAGJjldXIwqDQT...",  # <-- Yahan apna JS Master Crypto & Index ka poora token daalein
+    "telegram_token": "9019385803:AAGViyUCiSHR5QhRHzGYbfIZEkMucVkL4vo",  # <-- Yahan apna JS Master Crypto & Index ka poora token daalein
     "telegram_chat_id": "8614440597",
     "timeframe": "15m",          # 15-minute accurate candle confirmation
     "ema_fast": 9,               # EMA 9
