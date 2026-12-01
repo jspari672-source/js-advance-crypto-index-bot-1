@@ -24,7 +24,8 @@ jobs:
         run: pip install yfinance pandas numpy requests
 
       - name: Run Advance Crypto & Index Algo
-        run: python crypto_index_bot.py
+        run:  python smart_sl_bot.py
+
 
       - name: Save Bot Memory
         run: |
