@@ -25,9 +25,8 @@ jobs:
 
       - name: Run Advance Crypto & Index Algo
       run: python crypto_index_bot.py
-       run:  python smart_sl_bot.py^
-
-  - name: Save Bot Memory
+       
+ - name: Save Bot Memory
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
