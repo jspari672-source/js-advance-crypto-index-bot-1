@@ -1,4 +1,10 @@
 {
-  "last_signals": {},
-  "tip_idx": 0
+  "last_signals": {
+    "NASDAQ100": {
+      "ts": "2026-12-01T15:25:15.899122+00:00",
+      "dir": "SELL",
+      "candle": "2026-12-01 15:00:00"
+    }
+  },
+  "tip_idx": 1
 }
