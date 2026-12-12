@@ -13,19 +13,22 @@ import pandas as pd
 import requests
 
 # ============================================================
-# ULTIMATE 10-INDICATOR PRO BOT (8/10 MATCH RULE)
+# ULTIMATE 10-INDICATOR PRO BOT (30m + 15m + 5m ENTRY)
 # ============================================================
 
 BASE_DIR = Path(__file__).resolve().parent
 STATE_FILE = BASE_DIR / "coinpulse_state.json"
 
-TOKEN = os.getenv("TELEGRAM_TOKEN", "9019385803:AAGViyUCiSHR5QhRHzGYbfIZEkMucVkL4vo").strip()
-CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "8614440597").strip()
+# --- AAPKA NAYA TELEGRAM TOKEN ---
+TOKEN = "9019385803:AAGViyUCiSHR5QhRHzGYbfIZEkMucVkL4vo"
+CHAT_ID = "8614440597"
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
-TIMEFRAME_ENTRY = "5m"
-TIMEFRAME_CONF = "15m"
+# --- NAYE TIMEFRAMES ---
+TIMEFRAME_ENTRY = "5m"   # Entry 5 minute
+TIMEFRAME_CONF = "15m"   # Confirmation 15 minute
+TIMEFRAME_TREND = "30m"  # Master Trend 30 minute
 
 MIN_SCORE = 8.0  # 10 me se 8 match zaroori hai
 MAX_OPEN_TRADES = 3
@@ -34,6 +37,7 @@ MAX_DAILY_LOSSES = 3
 SCAN_INTERVAL = 60
 LAST_UPDATE_ID = 0
 
+# A TO Z TOP 200+ LIQUID COINS
 PAIRS = [
     "BTC/USDT", "ETH/USDT", "SOL/USDT", "BNB/USDT", "XRP/USDT", "ADA/USDT", "AVAX/USDT", 
     "DOGE/USDT", "DOT/USDT", "LINK/USDT", "MATIC/USDT", "TON/USDT", "SHIB/USDT", "LTC/USDT", 
@@ -44,7 +48,19 @@ PAIRS = [
     "FTM/USDT", "GALA/USDT", "SAND/USDT", "MANA/USDT", "AXS/USDT", "IMX/USDT", "STX/USDT",
     "ALGO/USDT", "VET/USDT", "GRT/USDT", "EGLD/USDT", "THETA/USDT", "RPL/USDT", "FLOW/USDT",
     "CHZ/USDT", "APE/USDT", "CRV/USDT", "SNX/USDT", "COMP/USDT", "DYDX/USDT", "ENS/USDT",
-    "1INCH/USDT", "CAKE/USDT", "SUSHI/USDT", "YFI/USDT", "BAL/USDT", "KNC/USDT", "ZRX/USDT"
+    "1INCH/USDT", "CAKE/USDT", "SUSHI/USDT", "YFI/USDT", "BAL/USDT", "KNC/USDT", "ZRX/USDT",
+    "BAT/USDT", "OMG/USDT", "REN/USDT", "KSM/USDT", "WAVES/USDT", "ZEC/USDT", "DASH/USDT",
+    "XMR/USDT", "NEO/USDT", "IOTA/USDT", "QTUM/USDT", "ONT/USDT", "ICX/USDT", "ZIL/USDT",
+    "HBAR/USDT", "ONE/USDT", "CELO/USDT", "KAVA/USDT", "BAND/USDT", "OCEAN/USDT", "ANKR/USDT",
+    "STORJ/USDT", "SKL/USDT", "CTSI/USDT", "AUDIO/USDT", "MASK/USDT", "DENT/USDT", "HOT/USDT",
+    "IOST/USDT", "IOTX/USDT", "CKB/USDT", "ARPA/USDT", "COTI/USDT", "RSR/USDT", "NKN/USDT",
+    "OGN/USDT", "REQ/USDT", "LRC/USDT", "SXP/USDT", "MTL/USDT", "DUSK/USDT", "POWR/USDT",
+    "TRB/USDT", "UMA/USDT", "NMR/USDT", "KEEP/USDT", "BOND/USDT", "API3/USDT", "ALPHA/USDT",
+    "BADGER/USDT", "FARM/USDT", "BEL/USDT", "QUICK/USDT", "POLS/USDT", "CHR/USDT", "TLM/USDT",
+    "ALICE/USDT", "SUPER/USDT", "SFP/USDT", "C98/USDT", "HIGH/USDT", "DAR/USDT", "VOXEL/USDT",
+    "RARE/USDT", "GALA/USDT", "PEOPLE/USDT", "JASMY/USDT", "GMT/USDT", "APE/USDT", "GMT/USDT",
+    "MAGIC/USDT", "SANTOS/USDT", "PORTO/USDT", "ALPINE/USDT", "LAZIO/USDT", "BAR/USDT", "CITY/USDT",
+    "PSG/USDT", "JUV/USDT", "ACM/USDT", "INTER/USDT", "ASR/USDT", "ATM/USDT", "NAP/USDT"
 ]
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
@@ -174,12 +190,21 @@ def get_trend(df):
     return "NEUTRAL"
 
 def analyze(symbol):
-    df15, src = fetch_ohlcv(symbol, TIMEFRAME_CONF, limit=60)
+    # 30m Master Trend
+    df30, src = fetch_ohlcv(symbol, TIMEFRAME_TREND, limit=60)
+    if df30 is None: return None
+    df30 = add_indicators(df30)
+    trend_30m = get_trend(df30)
+    if trend_30m == "NEUTRAL": return None
+
+    # 15m Confirmation
+    df15, _ = fetch_ohlcv(symbol, TIMEFRAME_CONF, limit=60, preferred_ex=src)
     if df15 is None: return None
     df15 = add_indicators(df15)
     trend_15m = get_trend(df15)
-    if trend_15m == "NEUTRAL": return None
+    if trend_30m != trend_15m: return None
 
+    # 5m Entry
     df5, _ = fetch_ohlcv(symbol, TIMEFRAME_ENTRY, limit=80, preferred_ex=src)
     if df5 is None: return None
     df5 = add_indicators(df5)
@@ -212,11 +237,11 @@ def analyze(symbol):
     if bull_div or bear_div: score += 1
 
     direction = None
-    # Yahan 8/10 ka rule lagaya hai
+    # 8/10 Match Rule
     if score >= 8: 
-        if trend_15m == "BULL" and c5.macd > c5.macd_signal and c5.close > c5.open:
+        if trend_30m == "BULL" and c5.macd > c5.macd_signal and c5.close > c5.open:
             direction = "LONG"
-        elif trend_15m == "BEAR" and c5.macd < c5.macd_signal and c5.close < c5.open:
+        elif trend_30m == "BEAR" and c5.macd < c5.macd_signal and c5.close < c5.open:
             direction = "SHORT"
 
     if not direction: return None
