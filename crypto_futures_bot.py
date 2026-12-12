@@ -13,7 +13,7 @@ import pandas as pd
 import requests
 
 # ============================================================
-# ULTIMATE SNIPER BOT (15-Min Lock + 5m Entry + SR Channel)
+# ULTIMATE SNIPER BOT (15-Min Lock + 5m Entry + Volume Ratio)
 # ============================================================
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -28,7 +28,7 @@ TIMEFRAME_ENTRY = "5m"
 TIMEFRAME_CONF = "15m"
 
 MIN_SCORE = 8.5  
-MAX_OPEN_TRADES = 10
+MAX_OPEN_TRADES = 3
 COOLDOWN_MINUTES = 45
 MAX_DAILY_LOSSES = 3
 SCAN_INTERVAL = 60
@@ -144,6 +144,11 @@ def add_indicators(df):
     
     df["sr_high"] = h.rolling(20).max()
     df["sr_low"] = l.rolling(20).min()
+    
+    # Volume Ratio Calculation
+    df["vol_ma"] = v.rolling(20).mean()
+    df["vol_ratio"] = v / df["vol_ma"].replace(0, np.nan)
+    
     return df
 
 def get_trend(df):
@@ -181,7 +186,10 @@ def analyze(symbol):
 
     if not direction: return None
 
-    # 15-Minute Lock Calculation
+    # Volume Ratio
+    vol_ratio = float(c5.vol_ratio) if not pd.isna(c5.vol_ratio) else 0.0
+    vol_str = f"{vol_ratio:.1f}x 🔥" if vol_ratio >= 1.5 else (f"{vol_ratio:.1f}x ✅" if vol_ratio >= 1.0 else f"{vol_ratio:.1f}x ⚠️")
+
     lock_status = "BULLISH 🚀" if direction == "LONG" else "BEARISH 📉"
 
     entry = float(c5.close)
@@ -204,7 +212,7 @@ def analyze(symbol):
 
     return {
         "symbol": symbol, "direction": direction, "entry": entry, "sl": sl, "t1": t1, "t2": t2, "t3": t3,
-        "lock": lock_status, "t1_pct": round(t1_pct, 2), "t3_pct": round(t3_pct, 2), "sl_pct": round(sl_pct, 2),
+        "lock": lock_status, "vol": vol_str, "t1_pct": round(t1_pct, 2), "t3_pct": round(t3_pct, 2), "sl_pct": round(sl_pct, 2),
         "score": 9.0, "source": src, "timestamp": float(time.time()), "hit1": False, "hit2": False
     }
 
@@ -271,6 +279,7 @@ def publish_signal(state, signal):
         f"{action_line}\n"
         f"⭐ Accuracy: <b>{signal['score']}/10</b>\n"
         f"🔒 <b>15-Min Lock:</b> <b>{signal['lock']}</b>\n"
+        f"📊 <b>Volume:</b> <b>{signal['vol']}</b>\n"
         f"⚙️ Leverage: <b>3x - 5x Isolated</b>\n"
         f"🎯 Entry (5m): <b>${format_price(signal['entry'])}</b>\n\n"
         f"⚡ <b>TARGET 1: ${format_price(signal['t1'])}</b> (+{signal['t1_pct']}%) [Fast Hit]\n"
@@ -278,7 +287,7 @@ def publish_signal(state, signal):
         f"🏆 Target 3: <b>${format_price(signal['t3'])}</b> (+{signal['t3_pct']}%)\n"
         f"🛡️ Stop Loss: <b>${format_price(signal['sl'])}</b> (-{signal['sl_pct']}%)\n\n"
         f"📡 Data: {signal['source']} | ⏰ {time_str}\n"
-        f"💡 <i>Market 15 min tak isi direction me rahega. T1 hit par 50% book karein!</i>"
+        f"💡 <i>Volume 1.5x se upar hai toh trade strong hai. T1 hit par 50% book karein!</i>"
     )
 
 def run_scan(state):
@@ -303,7 +312,7 @@ def main():
         save_state(state)
         return
     if "--loop" in sys.argv:
-        telegram("🚀 <b>ULTIMATE SNIPER BOT STARTED</b>\n15-Min Lock Activated. Ab bot pehle hi bata dega ki market kis direction me jayega!")
+        telegram("🚀 <b>ULTIMATE SNIPER BOT STARTED</b>\n15-Min Lock Activated. Ab bot Volume bhi batayega!")
         start_time = time.time()
         while time.time() - start_time < 840:
             try:
