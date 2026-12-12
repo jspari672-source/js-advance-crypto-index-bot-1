@@ -1,8 +1,29 @@
 {
   "date": "2026-12-12",
   "daily_losses": 0,
-  "total_signals": 0,
-  "cooldowns": {},
-  "open_trades": [],
+  "total_signals": 1,
+  "cooldowns": {
+    "ETC/USDT": 1797051560.6819904
+  },
+  "open_trades": [
+    {
+      "symbol": "ETC/USDT",
+      "direction": "LONG",
+      "entry": 4.582,
+      "sl": 4.569021677771128,
+      "t1": 4.592382657783097,
+      "t2": 4.601467483343306,
+      "t3": 4.614445805572178,
+      "lock": "BULLISH \ud83d\ude80",
+      "t1_pct": 0.23,
+      "t3_pct": 0.71,
+      "sl_pct": 0.28,
+      "score": 9.0,
+      "source": "KuCoin",
+      "timestamp": 1797051558.733337,
+      "hit1": false,
+      "hit2": false
+    }
+  ],
   "closed_trades": []
 }
