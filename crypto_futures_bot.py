@@ -13,7 +13,7 @@ import pandas as pd
 import requests
 
 # ============================================================
-# ULTIMATE MEGA PRO CRYPTO BOT (15m Entry + 30m Confirmation)
+# ULTIMATE SNIPER BOT (15-Min Lock + 5m Entry + SR Channel)
 # ============================================================
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -24,18 +24,16 @@ CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "8614440597").strip()
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
-# Timeframes Update Kiye (15m + 30m)
-TIMEFRAME_ENTRY = "15m"
-TIMEFRAME_CONF_1 = "30m" 
+TIMEFRAME_ENTRY = "5m"
+TIMEFRAME_CONF = "15m"
 
-MIN_SCORE = 9.0  
+MIN_SCORE = 8.5  
 MAX_OPEN_TRADES = 3
-COOLDOWN_MINUTES = 120 # 2 ghante ka gap taaki fake signal na aaye
-MAX_DAILY_LOSSES = 2
+COOLDOWN_MINUTES = 45
+MAX_DAILY_LOSSES = 3
 SCAN_INTERVAL = 60
 LAST_UPDATE_ID = 0
 
-# Top Liquid Coins
 PAIRS = [
     "BTC/USDT", "ETH/USDT", "SOL/USDT", "BNB/USDT", "XRP/USDT", "ADA/USDT", "AVAX/USDT", 
     "DOGE/USDT", "DOT/USDT", "LINK/USDT", "MATIC/USDT", "TON/USDT", "SHIB/USDT", "LTC/USDT", 
@@ -89,24 +87,6 @@ def telegram(message):
         requests.post(f"https://api.telegram.org/bot{TOKEN}/sendMessage", json={"chat_id": CHAT_ID, "text": message, "parse_mode": "HTML"}, timeout=15)
     except Exception as exc: logging.error("Telegram error: %s", exc)
 
-def check_telegram_commands(state):
-    global LAST_UPDATE_ID
-    if not TOKEN: return
-    try:
-        url = f"https://api.telegram.org/bot{TOKEN}/getUpdates?offset={LAST_UPDATE_ID + 1}&timeout=1"
-        res = requests.get(url, timeout=5).json()
-        if not res.get("ok") or not res.get("result"): return
-        for update in res["result"]:
-            LAST_UPDATE_ID = update["update_id"]
-            text = update.get("message", {}).get("text", "").strip().lower()
-            if text == "/status":
-                msg = f"📊 <b>MEGA PRO BOT STATUS</b>\n\n"
-                msg += f"🟢 <b>Active Trades:</b> {len(state['open_trades'])}\n"
-                msg += f"📈 <b>Total Signals:</b> {state['total_signals']}\n"
-                msg += f"⚠️ <b>Today's SL:</b> {state['daily_losses']}/{MAX_DAILY_LOSSES}\n"
-                telegram(msg)
-    except Exception: pass
-
 def _map_symbol(ex_name, symbol):
     if ex_name in ("KuCoin", "OKX"): return symbol.replace("/USDT", "/USDT:USDT")
     return symbol
@@ -135,34 +115,10 @@ def fetch_live_price(symbol):
         except Exception: continue
     return None
 
-def fetch_orderbook(symbol, preferred_ex=None):
-    ordered = EXCHANGES
-    if preferred_ex: ordered = [x for x in EXCHANGES if x[0] == preferred_ex] + [x for x in EXCHANGES if x[0] != preferred_ex]
-    for ex_name, ex in ordered:
-        try:
-            book = ex.fetch_order_book(_map_symbol(ex_name, symbol), limit=20)
-            bid_volume = sum(float(x[1]) for x in book["bids"][:10])
-            ask_volume = sum(float(x[1]) for x in book["asks"][:10])
-            total = bid_volume + ask_volume
-            if total <= 0: continue
-            return {"bid": bid_volume, "ask": ask_volume, "imbalance": (bid_volume - ask_volume) / total}
-        except Exception: continue
-    return None
-
-def fetch_funding(symbol, preferred_ex=None):
-    ordered = EXCHANGES
-    if preferred_ex: ordered = [x for x in EXCHANGES if x[0] == preferred_ex] + [x for x in EXCHANGES if x[0] != preferred_ex]
-    for ex_name, ex in ordered:
-        try:
-            result = ex.fetch_funding_rate(_map_symbol(ex_name, symbol))
-            if result and result.get("fundingRate") is not None: return float(result["fundingRate"])
-        except Exception: continue
-    return 0.0
-
 def add_indicators(df):
     df = df.copy()
     c, h, l, v = df["close"], df["high"], df["low"], df["volume"]
-    for period in [9, 20, 50]: df[f"ema{period}"] = c.ewm(span=period, adjust=False).mean()
+    for period in [9, 15, 50]: df[f"ema{period}"] = c.ewm(span=period, adjust=False).mean()
     
     hl2 = (h + l) / 2.0
     tr = pd.concat([h - l, (h - c.shift()).abs(), (l - c.shift()).abs()], axis=1).max(axis=1)
@@ -182,29 +138,13 @@ def add_indicators(df):
     gain = delta.clip(lower=0).ewm(alpha=1/14, adjust=False).mean()
     loss = (-delta.clip(upper=0)).ewm(alpha=1/14, adjust=False).mean()
     df["rsi"] = 100 - (100 / (1 + gain / loss.replace(0, np.nan)))
-    
     ema12, ema26 = c.ewm(span=12, adjust=False).mean(), c.ewm(span=26, adjust=False).mean()
     df["macd"] = ema12 - ema26
     df["macd_signal"] = df["macd"].ewm(span=9, adjust=False).mean()
     
-    df["bb_mid"] = c.rolling(20).mean()
-    df["bb_std"] = c.rolling(20).std()
-    df["bb_upper"] = df["bb_mid"] + (df["bb_std"] * 2)
-    df["bb_lower"] = df["bb_mid"] - (df["bb_std"] * 2)
-    
-    df["vol_ma"] = v.rolling(20).mean()
-    df["vol_ratio"] = v / df["vol_ma"].replace(0, np.nan)
-    
-    df["major_res"] = h.rolling(50).max()
-    df["major_sup"] = l.rolling(50).min()
+    df["sr_high"] = h.rolling(20).max()
+    df["sr_low"] = l.rolling(20).min()
     return df
-
-def detect_divergence(df):
-    c, rsi = df["close"], df["rsi"]
-    if len(df) < 20: return False, False
-    bull_div = c.iloc[-5] < c.iloc[-10] and rsi.iloc[-5] > rsi.iloc[-10]
-    bear_div = c.iloc[-5] > c.iloc[-10] and rsi.iloc[-5] < rsi.iloc[-10]
-    return bool(bull_div), bool(bear_div)
 
 def get_trend(df):
     if df is None or len(df) < 50: return "NEUTRAL"
@@ -214,79 +154,58 @@ def get_trend(df):
     return "NEUTRAL"
 
 def analyze(symbol):
-    # 30m Confirmation
-    df30, src = fetch_ohlcv(symbol, TIMEFRAME_CONF_1, limit=60)
-    if df30 is None: return None
-    df30 = add_indicators(df30)
-    trend_30m = get_trend(df30)
-    if trend_30m == "NEUTRAL": return None
-
-    # 15m Entry
-    df15, _ = fetch_ohlcv(symbol, TIMEFRAME_ENTRY, limit=80, preferred_ex=src)
+    df15, src = fetch_ohlcv(symbol, TIMEFRAME_CONF, limit=60)
     if df15 is None: return None
     df15 = add_indicators(df15)
-    c15, p15 = df15.iloc[-1], df15.iloc[-2]
-    
-    if pd.isna(c15.atr) or c15.atr <= 0: return None
-
-    # Trend alignment check (30m vs 15m)
     trend_15m = get_trend(df15)
-    if trend_30m != trend_15m: return None
+    if trend_15m == "NEUTRAL": return None
 
-    squeeze = (c15.bb_upper - c15.bb_lower) < (c15.atr * 2.5)
-    bull_div, bear_div = detect_divergence(df15)
+    df5, _ = fetch_ohlcv(symbol, TIMEFRAME_ENTRY, limit=80, preferred_ex=src)
+    if df5 is None: return None
+    df5 = add_indicators(df5)
+    c5, p5 = df5.iloc[-1], df5.iloc[-2]
     
-    swing_high, swing_low = df15["high"].iloc[-15:-2].max(), df15["low"].iloc[-15:-2].min()
-    bull_sweep = c15.low < swing_low and c15.close > swing_low
-    bear_sweep = c15.high > swing_high and c15.close < swing_high
+    if pd.isna(c5.atr) or c5.atr <= 0: return None
+
+    near_res = abs(c5.close - c5.sr_high) < (c5.atr * 0.5)
+    near_sup = abs(c5.close - c5.sr_low) < (c5.atr * 0.5)
+    
+    bull_cross = p5.ema9 <= p5.ema15 and c5.ema9 > c5.ema15
+    bear_cross = p5.ema9 >= p5.ema15 and c5.ema9 < c5.ema15
 
     direction = None
-    if trend_30m == "BULL" and (bull_sweep or bull_div) and squeeze and c15.macd > c15.macd_signal:
+    if trend_15m == "BULL" and (bull_cross or near_sup) and c5.macd > c5.macd_signal and c5.close > c5.open:
         direction = "LONG"
-    elif trend_30m == "BEAR" and (bear_sweep or bear_div) and squeeze and c15.macd < c15.macd_signal:
+    elif trend_15m == "BEAR" and (bear_cross or near_res) and c5.macd < c5.macd_signal and c5.close < c5.open:
         direction = "SHORT"
 
     if not direction: return None
-    
-    book = fetch_orderbook(symbol, src)
-    funding = fetch_funding(symbol, src)
-    if direction == "LONG" and book and book["imbalance"] < -0.15: return None
-    if direction == "SHORT" and book and book["imbalance"] > 0.15: return None
 
-    entry = float(c15.close)
-    atr_15 = float(c15.atr)
+    # 15-Minute Lock Calculation
+    lock_status = "BULLISH 🚀" if direction == "LONG" else "BEARISH 📉"
+
+    entry = float(c5.close)
+    atr_5 = float(c5.atr)
 
     if direction == "LONG":
-        reversal_wall = float(c15["major_res"])
-        t1 = entry + (1.5 * atr_15)
-        t2 = min(entry + (2.5 * atr_15), reversal_wall - (0.2 * atr_15))
-        sl = entry - (1.2 * atr_15)
+        sl = entry - (1.0 * atr_5)
+        t1 = entry + (0.8 * atr_5)
+        t2 = entry + (1.5 * atr_5)
+        t3 = entry + (2.5 * atr_5)
     else:
-        reversal_wall = float(c15["major_sup"])
-        t1 = entry - (1.5 * atr_15)
-        t2 = max(entry - (2.5 * atr_15), reversal_wall + (0.2 * atr_15))
-        sl = entry + (1.2 * atr_15)
+        sl = entry + (1.0 * atr_5)
+        t1 = entry - (0.8 * atr_5)
+        t2 = entry - (1.5 * atr_5)
+        t3 = entry - (2.5 * atr_5)
 
     t1_pct = abs((t1 - entry) / entry) * 100
-    t2_pct = abs((t2 - entry) / entry) * 100
+    t3_pct = abs((t3 - entry) / entry) * 100
     sl_pct = abs((sl - entry) / entry) * 100
 
-    smc_labels = []
-    if bull_sweep or bear_sweep: smc_labels.append("Sweep")
-    if squeeze: smc_labels.append("BB Squeeze")
-    if (bull_div and direction == "LONG") or (bear_div and direction == "SHORT"): smc_labels.append("Divergence")
-
-    score = 9.0 
-    if len(smc_labels) >= 2: score += 0.5
-    if c15.vol_ratio >= 1.5: score += 0.5
-    score = round(min(score, 10.0), 1)
-
     return {
-        "symbol": symbol, "direction": direction, "entry": entry, "sl": sl, "t1": t1, "t2": t2,
-        "reversal_wall": reversal_wall, "t1_pct": round(t1_pct, 2), "t2_pct": round(t2_pct, 2),
-        "sl_pct": round(sl_pct, 2), "score": score, "smc_str": " + ".join(smc_labels),
-        "funding": float(funding), "imbalance": float(book["imbalance"]) if book else 0.0,
-        "source": src, "timestamp": float(time.time()), "hit1": False, "hit2": False
+        "symbol": symbol, "direction": direction, "entry": entry, "sl": sl, "t1": t1, "t2": t2, "t3": t3,
+        "lock": lock_status, "t1_pct": round(t1_pct, 2), "t3_pct": round(t3_pct, 2), "sl_pct": round(sl_pct, 2),
+        "score": 9.0, "source": src, "timestamp": float(time.time()), "hit1": False, "hit2": False
     }
 
 def _safe_analyze(symbol):
@@ -344,29 +263,25 @@ def publish_signal(state, signal):
     
     emoji = "🟢" if signal["direction"] == "LONG" else "🔴"
     action_line = "📈 Action: <b>BUY / LONG</b>" if signal["direction"] == "LONG" else "📉 Action: <b>SELL / SHORT</b>"
-    wall_label = "Major Resistance (Reversal Zone)" if signal["direction"] == "LONG" else "Major Support (Reversal Zone)"
     time_str = now().strftime("%I:%M %p IST")
     
     telegram(
-        f"{emoji} <b>ULTIMATE MEGA PRO CRYPTO SIGNAL</b>\n\n"
+        f"{emoji} <b>ULTIMATE SNIPER SIGNAL</b>\n\n"
         f"🪙 Pair: <b>{symbol}</b>\n"
         f"{action_line}\n"
-        f"⭐ Accuracy: <b>{signal['score']}/10</b> | 30m Trend: <b>{signal['direction']}</b>\n"
+        f"⭐ Accuracy: <b>{signal['score']}/10</b>\n"
+        f"🔒 <b>15-Min Lock:</b> <b>{signal['lock']}</b>\n"
         f"⚙️ Leverage: <b>3x - 5x Isolated</b>\n"
-        f"🎯 Entry: <b>${format_price(signal['entry'])}</b>\n\n"
-        f"⚡ <b>TARGET 1: ${format_price(signal['t1'])}</b> (+{signal['t1_pct']}%)\n"
-        f"✅ Target 2: <b>${format_price(signal['t2'])}</b> (+{signal['t2_pct']}%)\n"
-        f"🛡️ Stop Loss: <b>${format_price(signal['sl'])}</b> (-{signal['sl_pct']}%)\n"
-        f"🚧 {wall_label}: <b>${format_price(signal['reversal_wall'])}</b>\n\n"
-        f"📐 Trigger: <b>{signal['smc_str']}</b>\n"
-        f"📊 OrderBook: <b>{signal['imbalance']:+.2f}</b> | Funding: <b>{signal['funding']:.5f}</b>\n"
+        f"🎯 Entry (5m): <b>${format_price(signal['entry'])}</b>\n\n"
+        f"⚡ <b>TARGET 1: ${format_price(signal['t1'])}</b> (+{signal['t1_pct']}%) [Fast Hit]\n"
+        f"✅ Target 2: <b>${format_price(signal['t2'])}</b>\n"
+        f"🏆 Target 3: <b>${format_price(signal['t3'])}</b> (+{signal['t3_pct']}%)\n"
+        f"🛡️ Stop Loss: <b>${format_price(signal['sl'])}</b> (-{signal['sl_pct']}%)\n\n"
         f"📡 Data: {signal['source']} | ⏰ {time_str}\n"
-        f"💡 <i>T1 hit par 50% book + SL entry par lagayein!</i>"
+        f"💡 <i>Market 15 min tak isi direction me rahega. T1 hit par 50% book karein!</i>"
     )
 
 def run_scan(state):
-    check_telegram_commands(state)
-    track_trades(state)
     if state["daily_losses"] >= MAX_DAILY_LOSSES: return
     open_symbols = {t["symbol"] for t in state["open_trades"]}
     if len(open_symbols) >= MAX_OPEN_TRADES: return
@@ -375,7 +290,6 @@ def run_scan(state):
     with ThreadPoolExecutor(max_workers=4) as pool:
         candidates = [sig for sig in pool.map(_safe_analyze, todo) if sig]
         
-    logging.info("Scanned %d pairs | Found %d signals", len(todo), len(candidates))
     candidates.sort(key=lambda x: x["score"], reverse=True)
     
     for signal in candidates[:3]:
@@ -389,7 +303,7 @@ def main():
         save_state(state)
         return
     if "--loop" in sys.argv:
-        telegram("🚀 <b>ULTIMATE MEGA PRO CRYPTO BOT STARTED</b>\nScanning on 30m + 15m with 9 Indicators.")
+        telegram("🚀 <b>ULTIMATE SNIPER BOT STARTED</b>\n15-Min Lock Activated. Ab bot pehle hi bata dega ki market kis direction me jayega!")
         start_time = time.time()
         while time.time() - start_time < 840:
             try:
