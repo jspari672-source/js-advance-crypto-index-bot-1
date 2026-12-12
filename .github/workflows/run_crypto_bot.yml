@@ -2,7 +2,7 @@ name: JS Master Crypto & Index 24x7 Bot
 
 on:
   schedule:
-    - cron: '*/10 * * * *'   # Har 10 minute mein 24 ghante chalega
+    - cron: '*/10 * * * *'   # Har 10 minute mein chalega
   workflow_dispatch:
 
 permissions:
@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -21,14 +23,14 @@ jobs:
           python-version: '3.11'
 
       - name: Install Libraries
-        run: pip install yfinance pandas numpy requests
+        run: pip install ccxt yfinance pandas numpy requests
 
       - name: Run Advance Crypto & Index Algo
-        run: python crypto_index_bot.py
+        run: python crypto_futures_bot.py --once
 
       - name: Save Bot Memory
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add bot_state.json || true
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update state" && git push)
+          git add coinpulse_state.json || true
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update state [skip ci]" && git pull --rebase && git push)
