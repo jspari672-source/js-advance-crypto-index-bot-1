@@ -2,7 +2,7 @@ name: JS Master Crypto & Index 24x7 Bot
 
 on:
   schedule:
-    - cron: '*/10 * * * *'   # Har 10 minute mein chalega
+    - cron: '*/5 * * * *'   # Har 10 minute mein chalega
   workflow_dispatch:
 
 permissions:
