@@ -1,9 +1,32 @@
 {
   "date": "2026-12-15",
-  "daily_signals": 0,
+  "daily_signals": 1,
   "daily_losses": 0,
-  "total_signals": 0,
-  "cooldowns": {},
-  "open_trades": [],
+  "total_signals": 1,
+  "cooldowns": {
+    "SEI/USDT": 1797350700.7884808
+  },
+  "open_trades": [
+    {
+      "symbol": "SEI/USDT",
+      "direction": "SHORT",
+      "entry": 0.02857,
+      "sl": 0.028794764748357293,
+      "t1": 0.02832275877680698,
+      "t2": 0.02807551755361396,
+      "lock": "15m+5m BEARISH \ud83d\udcc9",
+      "vol": "0.4x \u26a0\ufe0f",
+      "t1_pct": 0.87,
+      "t2_pct": 1.73,
+      "sl_pct": 0.79,
+      "score": 9.3,
+      "agree_txt": "59/76 indicators (78%)",
+      "groups": "Trend 22/26 | Momentum 14/24 | VolumeFlow 8/10 | Bands 8/8 | PriceAction 7/8",
+      "source": "OKX",
+      "timestamp": 1797350694.2640476,
+      "hit1": false,
+      "hit2": false
+    }
+  ],
   "closed_trades": []
 }
