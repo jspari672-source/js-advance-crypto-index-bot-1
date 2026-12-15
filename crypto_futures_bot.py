@@ -13,7 +13,7 @@ import pandas as pd
 import requests
 
 # ============================================================
-# ULTIMATE 48-INDICATOR FULL-CONFLUENCE CRYPTO BOT (15m + 5m)
+# ULTIMATE 76-INDICATOR FULL-CONFLUENCE CRYPTO BOT (15m + 5m)
 # ============================================================
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -25,11 +25,11 @@ CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "8614440597").strip()
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
-# --- TIMEFRAMES & 48-INDICATOR CONFLUENCE SETTINGS ---
+# --- TIMEFRAMES & 76-INDICATOR CONFLUENCE SETTINGS ---
 TIMEFRAME_ENTRY = "5m"     # 5-Minute Entry Chart
 TIMEFRAME_CONF = "15m"     # 15-Minute Confirmation Chart
 
-VOTE_MIN = 0.70            # Kam se kam 70% (34/48) indicators ek hi direction mein
+VOTE_MIN = 0.70            # Kam se kam 70% (54/76) indicators ek hi direction mein
 OPP_MAX = 0.15             # Ulti direction ke indicators 15% se kam
 FRESH_CANDLES = True       # Late entry se bachne ke liye fresh breakout filter
 ADX_MIN = 18.0             # 15m chart par minimum trend strength
@@ -41,9 +41,16 @@ MAX_DAILY_LOSSES = 3
 SCAN_INTERVAL = 60
 
 GROUPS = {
-    "Trend": ["ema9_21", "ema21_50", "sma20_50", "ema200", "supertrend", "psar", "ichimoku", "di", "linreg"],
-    "Momentum": ["macd", "macd_hist", "rsi", "stoch", "cci", "willr", "roc", "ao"],
-    "Bands": ["bb", "keltner", "donchian"],
+    "Trend": [
+        "ema9_21", "ema21_50", "sma20_50", "ema200", "supertrend", "psar",
+        "ichimoku", "di", "linreg", "hma", "vwma", "vortex", "aroon"
+    ],
+    "Momentum": [
+        "macd", "macd_hist", "rsi", "stoch", "cci", "willr",
+        "roc", "ao", "stoch_rsi", "tsi", "cmo", "fisher"
+    ],
+    "VolumeFlow": ["vol_spike", "obv", "vwap", "mfi", "cmf"],
+    "Bands": ["bb", "keltner", "donchian", "chandelier"],
     "PriceAction": ["ha", "three_candles", "structure", "pivot"],
 }
 
@@ -183,7 +190,7 @@ def fetch_live_price(symbol):
     return None
 
 
-# ---------------- 48-INDICATOR FULL CONFLUENCE ENGINE ----------------
+# ---------------- 76-INDICATOR FULL CONFLUENCE ENGINE ----------------
 def psar(high, low, af0=0.02, afmax=0.2):
     n = len(high)
     ps = np.zeros(n)
@@ -206,11 +213,16 @@ def psar(high, low, af0=0.02, afmax=0.2):
     return ps
 
 
+def _wma(series, period):
+    weights = np.arange(1, period + 1, dtype=float)
+    return series.rolling(period).apply(lambda y: np.dot(y, weights) / weights.sum(), raw=True)
+
+
 def add_all_indicators(df):
     df = df.copy()
     o, h, l, c, v = df["open"], df["high"], df["low"], df["close"], df["volume"]
 
-    # Trend Moving Averages
+    # 1. Trend Moving Averages (EMA, SMA, HMA, VWMA)
     df["ema9"] = c.ewm(span=9, adjust=False).mean()
     df["ema20"] = c.ewm(span=20, adjust=False).mean()
     df["ema21"] = c.ewm(span=21, adjust=False).mean()
@@ -219,19 +231,39 @@ def add_all_indicators(df):
     df["sma20"] = c.rolling(20).mean()
     df["sma50"] = c.rolling(50).mean()
 
-    # MACD
+    # Hull Moving Average (HMA 16)
+    wma_half = _wma(c, 8)
+    wma_full = _wma(c, 16)
+    df["hma"] = _wma(2 * wma_half - wma_full, 4)
+
+    # Volume Weighted Moving Average (VWMA 20)
+    df["vwma"] = (c * v).rolling(20).sum() / v.rolling(20).sum().replace(0, np.nan)
+
+    # 2. MACD & TSI
     ema12 = c.ewm(span=12, adjust=False).mean()
     ema26 = c.ewm(span=26, adjust=False).mean()
     df["macd"] = ema12 - ema26
     df["macd_sig"] = df["macd"].ewm(span=9, adjust=False).mean()
 
-    # RSI
-    d = c.diff()
-    up_r, dn_r = d.clip(lower=0), -d.clip(upper=0)
+    pc_diff = c.diff()
+    double_smooth_pc = pc_diff.ewm(span=25, adjust=False).mean().ewm(span=13, adjust=False).mean()
+    double_smooth_abs = pc_diff.abs().ewm(span=25, adjust=False).mean().ewm(span=13, adjust=False).mean().replace(0, np.nan)
+    df["tsi"] = 100 * (double_smooth_pc / double_smooth_abs)
+
+    # 3. RSI, Stochastic RSI & CMO
+    up_r, dn_r = pc_diff.clip(lower=0), -pc_diff.clip(upper=0)
     rs = up_r.ewm(alpha=1 / 14, adjust=False).mean() / dn_r.ewm(alpha=1 / 14, adjust=False).mean().replace(0, np.nan)
     df["rsi"] = 100 - 100 / (1 + rs)
 
-    # ATR & ADX
+    rsi_min = df["rsi"].rolling(14).min()
+    rsi_max = df["rsi"].rolling(14).max()
+    df["stoch_rsi"] = 100 * (df["rsi"] - rsi_min) / (rsi_max - rsi_min).replace(0, np.nan)
+
+    sum_up = up_r.rolling(14).sum()
+    sum_dn = dn_r.rolling(14).sum()
+    df["cmo"] = 100 * (sum_up - sum_dn) / (sum_up + sum_dn).replace(0, np.nan)
+
+    # 4. ATR, ADX, Vortex & Aroon
     pc = c.shift(1)
     tr = pd.concat([h - l, (h - pc).abs(), (l - pc).abs()], axis=1).max(axis=1)
     df["atr"] = tr.ewm(alpha=1 / 14, adjust=False).mean()
@@ -243,7 +275,14 @@ def add_all_indicators(df):
     dx = 100 * (df["pdi"] - df["mdi"]).abs() / (df["pdi"] + df["mdi"]).replace(0, np.nan)
     df["adx"] = dx.ewm(alpha=1 / 14, adjust=False).mean()
 
-    # Supertrend (10, 3.0)
+    tr14 = tr.rolling(14).sum().replace(0, np.nan)
+    df["vip"] = (h - l.shift(1)).abs().rolling(14).sum() / tr14
+    df["vim"] = (l - h.shift(1)).abs().rolling(14).sum() / tr14
+
+    df["aroon_up"] = 100 * h.rolling(15).apply(lambda y: np.argmax(y) / 14.0, raw=True)
+    df["aroon_dn"] = 100 * l.rolling(15).apply(lambda y: np.argmin(y) / 14.0, raw=True)
+
+    # 5. Supertrend (10, 3.0), Parabolic SAR, Ichimoku & Linear Regression
     hl2 = (h + l) / 2.0
     atr10 = tr.ewm(alpha=1 / 10, adjust=False).mean()
     ub = (hl2 + 3.0 * atr10).values
@@ -260,18 +299,16 @@ def add_all_indicators(df):
             st_dir[i] = 1 if cv[i] > fub[i] else -1
     df["st_dir"] = st_dir
 
-    # Parabolic SAR & Ichimoku
     df["psar"] = psar(h.values, l.values)
     tenkan = (h.rolling(9).max() + l.rolling(9).min()) / 2
     kijun = (h.rolling(26).max() + l.rolling(26).min()) / 2
     df["spanA"] = ((tenkan + kijun) / 2).shift(26)
     df["spanB"] = ((h.rolling(52).max() + l.rolling(52).min()) / 2).shift(26)
 
-    # Linear Regression Slope
     x = np.arange(20) - 9.5
     df["linreg"] = c.rolling(20).apply(lambda y: (x * y).sum() / (x ** 2).sum(), raw=True)
 
-    # Oscillators (Stoch, CCI, Williams %R, ROC, AO)
+    # 6. Oscillators (Stoch, CCI, Williams %R, ROC, AO, Fisher Transform)
     ll14, hh14 = l.rolling(14).min(), h.rolling(14).max()
     rngs = (hh14 - ll14).replace(0, np.nan)
     df["stk"] = 100 * (c - ll14) / rngs
@@ -284,12 +321,34 @@ def add_all_indicators(df):
     df["roc"] = c.pct_change(10)
     df["ao"] = hl2.rolling(5).mean() - hl2.rolling(34).mean()
 
-    # Bands & Channels
+    ll10, hh10_f = l.rolling(10).min(), h.rolling(10).max()
+    val = (2 * ((hl2 - ll10) / (hh10_f - ll10).replace(0, np.nan) - 0.5)).clip(-0.99, 0.99).fillna(0)
+    val_smooth = val.ewm(span=3, adjust=False).mean().clip(-0.99, 0.99)
+    df["fisher"] = 0.5 * np.log((1 + val_smooth) / (1 - val_smooth))
+
+    # 7. Volume & Money Flow (OBV, VWAP, MFI, CMF, Volume Ratio)
+    df["vol_ratio"] = v / v.rolling(20).mean().replace(0, np.nan)
+    df["obv"] = (np.sign(c.diff()).fillna(0) * v).cumsum()
+    df["obv_ema"] = df["obv"].ewm(span=20, adjust=False).mean()
+
+    df["vwap"] = (tp * v).rolling(48).sum() / v.rolling(48).sum().replace(0, np.nan)
+
+    raw_mf = tp * v
+    pos_mf = pd.Series(np.where(tp > tp.shift(1), raw_mf, 0.0), index=df.index).rolling(14).sum()
+    neg_mf = pd.Series(np.where(tp < tp.shift(1), raw_mf, 0.0), index=df.index).rolling(14).sum().replace(0, np.nan)
+    df["mfi"] = 100 - (100 / (1 + pos_mf / neg_mf))
+
+    mf_mult = ((c - l) - (h - c)) / (h - l).replace(0, np.nan)
+    df["cmf"] = (mf_mult * v).rolling(20).sum() / v.rolling(20).sum().replace(0, np.nan)
+
+    # 8. Bands, Channels & Chandelier Exit
     mid, sd = c.rolling(20).mean(), c.rolling(20).std().replace(0, np.nan)
     df["pctb"] = (c - (mid - 2 * sd)) / (4 * sd)
     df["don_mid"] = (h.rolling(20).max() + l.rolling(20).min()) / 2
+    df["chand_long"] = h.rolling(22).max() - 3.0 * df["atr"]
+    df["chand_short"] = l.rolling(22).min() + 3.0 * df["atr"]
 
-    # Price Action (Heikin Ashi, Structure, Daily Pivot)
+    # 9. Price Action (Heikin Ashi, Structure, Daily Pivot)
     hac = ((o + h + l + c) / 4).values
     hao = np.zeros(len(df))
     hao[0] = (o.iloc[0] + c.iloc[0]) / 2
@@ -302,8 +361,6 @@ def add_all_indicators(df):
     piv = ((daily["high"] + daily["low"] + daily["close"]) / 3).shift(1)
     df["pivot"] = piv.reindex(df.index, method="ffill").fillna(df["ema50"])
 
-    # Volume Ratio
-    df["vol_ratio"] = v / v.rolling(20).mean().replace(0, np.nan)
     return df
 
 
@@ -311,10 +368,12 @@ def _sg(up, dn):
     return pd.Series(np.where(up, 1, np.where(dn, -1, 0)), index=up.index)
 
 
-def compute_24_votes(d):
+def compute_38_votes(d):
     c = d["close"]
     hist = d["macd"] - d["macd_sig"]
     v = pd.DataFrame(index=d.index)
+
+    # Trend (13)
     v["ema9_21"] = _sg(d["ema9"] > d["ema21"], d["ema9"] < d["ema21"])
     v["ema21_50"] = _sg(d["ema21"] > d["ema50"], d["ema21"] < d["ema50"])
     v["sma20_50"] = _sg(d["sma20"] > d["sma50"], d["sma20"] < d["sma50"])
@@ -325,6 +384,12 @@ def compute_24_votes(d):
     v["ichimoku"] = _sg((c > top) & top.notna(), (c < bot) & bot.notna())
     v["di"] = _sg(d["pdi"] > d["mdi"], d["pdi"] < d["mdi"])
     v["linreg"] = _sg(d["linreg"] > 0, d["linreg"] < 0)
+    v["hma"] = _sg(c > d["hma"], c < d["hma"])
+    v["vwma"] = _sg(c > d["vwma"], c < d["vwma"])
+    v["vortex"] = _sg(d["vip"] > d["vim"], d["vip"] < d["vim"])
+    v["aroon"] = _sg(d["aroon_up"] > d["aroon_dn"], d["aroon_up"] < d["aroon_dn"])
+
+    # Momentum (12)
     v["macd"] = _sg(d["macd"] > d["macd_sig"], d["macd"] < d["macd_sig"])
     v["macd_hist"] = _sg((hist > 0) & (hist > hist.shift(1)), (hist < 0) & (hist < hist.shift(1)))
     v["rsi"] = _sg((d["rsi"] > 55) & (d["rsi"] < 75), (d["rsi"] < 45) & (d["rsi"] > 25))
@@ -333,18 +398,48 @@ def compute_24_votes(d):
     v["willr"] = _sg(d["willr"] > -50, d["willr"] < -50)
     v["roc"] = _sg(d["roc"] > 0, d["roc"] < 0)
     v["ao"] = _sg((d["ao"] > 0) & (d["ao"] > d["ao"].shift(1)), (d["ao"] < 0) & (d["ao"] < d["ao"].shift(1)))
+    v["stoch_rsi"] = _sg((d["stoch_rsi"] > 55) & (d["stoch_rsi"] < 90), (d["stoch_rsi"] < 45) & (d["stoch_rsi"] > 10))
+    v["tsi"] = _sg(d["tsi"] > 0, d["tsi"] < 0)
+    v["cmo"] = _sg(d["cmo"] > 10, d["cmo"] < -10)
+    v["fisher"] = _sg(d["fisher"] > d["fisher"].shift(1), d["fisher"] < d["fisher"].shift(1))
+
+    # Volume & Money Flow (5)
+    v["vol_spike"] = _sg((d["vol_ratio"] >= 1.1) & (c > d["open"]), (d["vol_ratio"] >= 1.1) & (c < d["open"]))
+    v["obv"] = _sg(d["obv"] > d["obv_ema"], d["obv"] < d["obv_ema"])
+    v["vwap"] = _sg(c > d["vwap"], c < d["vwap"])
+    v["mfi"] = _sg((d["mfi"] > 52) & (d["mfi"] < 80), (d["mfi"] < 48) & (d["mfi"] > 20))
+    v["cmf"] = _sg(d["cmf"] > 0.02, d["cmf"] < -0.02)
+
+    # Bands & Volatility (4)
     v["bb"] = _sg((d["pctb"] > 0.5) & (d["pctb"] < 1.0), (d["pctb"] < 0.5) & (d["pctb"] > 0))
     v["keltner"] = _sg(c > d["ema20"], c < d["ema20"])
     v["donchian"] = _sg(c > d["don_mid"], c < d["don_mid"])
+    v["chandelier"] = _sg(c > d["chand_long"], c < d["chand_short"])
+
+    # Price Action (4)
     v["ha"] = _sg(d["ha_c"] > d["ha_o"], d["ha_c"] < d["ha_o"])
     v["three_candles"] = _sg((c > c.shift(1)) & (c.shift(1) > c.shift(2)), (c < c.shift(1)) & (c.shift(1) < c.shift(2)))
     v["structure"] = _sg((d["hh10"] > d["hh10"].shift(10)) & (d["ll10"] > d["ll10"].shift(10)),
                          (d["hh10"] < d["hh10"].shift(10)) & (d["ll10"] < d["ll10"].shift(10)))
     v["pivot"] = _sg(c > d["pivot"], c < d["pivot"])
+
     return v
 
 
-def analyze(symbol):
+def get_btc_bias():
+    df_btc, _ = fetch_ohlcv("BTC/USDT", TIMEFRAME_CONF, limit=220)
+    if df_btc is None:
+        return "BOTH"
+    d_btc = add_all_indicators(df_btc)
+    last = d_btc.iloc[-1]
+    if last["close"] > last["ema50"] and last["st_dir"] == 1:
+        return "LONG"
+    if last["close"] < last["ema50"] and last["st_dir"] == -1:
+        return "SHORT"
+    return "NEUTRAL"
+
+
+def analyze(symbol, btc_bias="BOTH"):
     # 15m Master Chart Fetch
     df15_raw, src = fetch_ohlcv(symbol, TIMEFRAME_CONF, limit=250)
     if df15_raw is None:
@@ -360,6 +455,13 @@ def analyze(symbol):
     if not (bull_15m or bear_15m):
         return None
 
+    # BTC Trend Alignment Check (Altcoins follow BTC)
+    if symbol != "BTC/USDT":
+        if bull_15m and btc_bias == "SHORT":
+            return None
+        if bear_15m and btc_bias == "LONG":
+            return None
+
     # 5m Entry Chart Fetch
     df5_raw, _ = fetch_ohlcv(symbol, TIMEFRAME_ENTRY, limit=250, preferred_ex=src)
     if df5_raw is None:
@@ -369,11 +471,11 @@ def analyze(symbol):
     if any(pd.isna(c5[k]) for k in ["atr", "rsi", "adx"]) or c5["atr"] <= 0:
         return None
 
-    # Combine 24 (5m) + 24 (15m) = 48 Indicators
-    v5 = compute_24_votes(d5)
-    v15 = compute_24_votes(d15).shift(1).reindex(d5.index, method="ffill").add_prefix("h_")
+    # Combine 38 (5m) + 38 (15m) = 76 Indicators
+    v5 = compute_38_votes(d5)
+    v15 = compute_38_votes(d15).shift(1).reindex(d5.index, method="ffill").add_prefix("h_")
     vall = pd.concat([v5, v15], axis=1).fillna(0)
-    total = vall.shape[1]  # 48
+    total = vall.shape[1]  # 76
 
     buy_pct = (vall == 1).sum(axis=1) / total
     sell_pct = (vall == -1).sum(axis=1) / total
@@ -395,11 +497,11 @@ def analyze(symbol):
     # 5m Candle Confirmation & RSI Extreme Protection
     rng = c5["high"] - c5["low"]
     body = abs(c5["close"] - c5["open"])
-    if rng <= 0 or (body / rng) < 0.30 or rng > 3.0 * c5["atr"]:
+    if rng <= 0 or (body / rng) < 0.30 or rng > 2.8 * c5["atr"]:
         return None
     if (is_long and c5["close"] <= c5["open"]) or ((not is_long) and c5["close"] >= c5["open"]):
         return None
-    if (is_long and c5["rsi"] > 76) or ((not is_long) and c5["rsi"] < 24):
+    if (is_long and c5["rsi"] > 75) or ((not is_long) and c5["rsi"] < 25):
         return None
 
     agree = b if is_long else s
@@ -426,13 +528,13 @@ def analyze(symbol):
 
     sgn = 1 if is_long else -1
     sl = entry - sgn * risk
-    t1 = entry + sgn * (1.5 * risk)
-    t2 = entry + sgn * (2.5 * risk)
+    t1 = entry + sgn * (1.1 * risk)
+    t2 = entry + sgn * (2.2 * risk)
 
     t1_pct = abs((t1 - entry) / entry) * 100
     t2_pct = abs((t2 - entry) / entry) * 100
     sl_pct = abs((sl - entry) / entry) * 100
-    score = min(round(7.0 + agree * 3.0, 1), 9.8)
+    score = min(round(7.0 + agree * 3.0, 1), 9.9)
 
     return {
         "symbol": symbol,
@@ -454,13 +556,6 @@ def analyze(symbol):
         "hit1": False,
         "hit2": False
     }
-
-
-def _safe_analyze(symbol):
-    try:
-        return analyze(symbol)
-    except Exception:
-        return None
 
 
 def track_trades(state):
@@ -526,7 +621,7 @@ def publish_signal(state, signal):
     time_str = now().strftime("%I:%M %p IST")
 
     telegram(
-        f"{emoji} <b>48-INDICATOR FULL CONFLUENCE ({state['daily_signals']}/{MAX_DAILY_SIGNALS})</b>\n\n"
+        f"{emoji} <b>76-INDICATOR FULL CONFLUENCE ({state['daily_signals']}/{MAX_DAILY_SIGNALS})</b>\n\n"
         f"🪙 Pair: <b>{symbol}</b>\n"
         f"{action_line}\n"
         f"🗳️ Agreement: <b>{signal['agree_txt']}</b>\n"
@@ -539,7 +634,7 @@ def publish_signal(state, signal):
         f"🛡️ Stop Loss: <b>${format_price(signal['sl'])}</b> (-{signal['sl_pct']}%)\n\n"
         f"📐 {signal['groups']}\n"
         f"📡 Data: {signal['source']} | ⏰ {time_str}\n"
-        f"💡 <i>48 me se {signal['agree_txt']} match. 15m + 5m ek hi direction lock!</i>"
+        f"💡 <i>76 me se {signal['agree_txt']} match. 15m + 5m ek hi direction lock!</i>"
     )
 
 
@@ -554,13 +649,20 @@ def run_scan(state):
     if len(open_symbols) >= MAX_OPEN_TRADES:
         return
 
+    btc_bias = get_btc_bias()
     todo = [
         sym for sym in PAIRS
         if sym not in open_symbols and (time.time() - state["cooldowns"].get(sym, 0)) >= COOLDOWN_MINUTES * 60
     ]
 
+    def _worker(sym):
+        try:
+            return analyze(sym, btc_bias=btc_bias)
+        except Exception:
+            return None
+
     with ThreadPoolExecutor(max_workers=6) as pool:
-        candidates = [sig for sig in pool.map(_safe_analyze, todo) if sig]
+        candidates = [sig for sig in pool.map(_worker, todo) if sig]
 
     candidates.sort(key=lambda x: x["score"], reverse=True)
 
@@ -577,7 +679,7 @@ def main():
         save_state(state)
         return
     if "--loop" in sys.argv:
-        telegram("🚀 <b>48-INDICATOR CRYPTO PRO BOT STARTED</b>\n15m + 5m Single Direction Lock | Max 15 Signals/Day!")
+        telegram("🚀 <b>76-INDICATOR CRYPTO PRO BOT STARTED</b>\n15m + 5m Single Direction Lock | Max 15 Signals/Day!")
         start_time = time.time()
         while time.time() - start_time < 840:
             try:
