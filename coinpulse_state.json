@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-16",
-  "daily_signals": 4,
-  "daily_losses": 1,
+  "date": "2026-12-17",
+  "daily_signals": 0,
+  "daily_losses": 3,
   "total_signals": 5,
   "cooldowns": {
     "SEI/USDT": 1797350700.7884808,
@@ -10,7 +10,48 @@
     "UNI/USDT": 1797445417.2745695,
     "DOT/USDT": 1797445417.862438
   },
-  "open_trades": [
+  "open_trades": [],
+  "closed_trades": [
+    {
+      "symbol": "SEI/USDT",
+      "direction": "SHORT",
+      "entry": 0.02857,
+      "sl": 0.028794764748357293,
+      "t1": 0.02832275877680698,
+      "t2": 0.02807551755361396,
+      "lock": "15m+5m BEARISH \ud83d\udcc9",
+      "vol": "0.4x \u26a0\ufe0f",
+      "t1_pct": 0.87,
+      "t2_pct": 1.73,
+      "sl_pct": 0.79,
+      "score": 9.3,
+      "agree_txt": "59/76 indicators (78%)",
+      "groups": "Trend 22/26 | Momentum 14/24 | VolumeFlow 8/10 | Bands 8/8 | PriceAction 7/8",
+      "source": "OKX",
+      "timestamp": 1797350694.2640476,
+      "hit1": false,
+      "hit2": false
+    },
+    {
+      "symbol": "QTUM/USDT",
+      "direction": "SHORT",
+      "entry": 0.5471,
+      "sl": 0.5471,
+      "t1": 0.5439554084807996,
+      "t2": 0.5408108169615993,
+      "lock": "15m+5m BEARISH \ud83d\udcc9",
+      "vol": "0.1x \u26a0\ufe0f",
+      "t1_pct": 0.57,
+      "t2_pct": 1.15,
+      "sl_pct": 0.52,
+      "score": 9.1,
+      "agree_txt": "54/76 indicators (71%)",
+      "groups": "Trend 22/26 | Momentum 15/24 | VolumeFlow 7/10 | Bands 7/8 | PriceAction 3/8",
+      "source": "OKX",
+      "timestamp": 1797406868.045436,
+      "hit1": true,
+      "hit2": true
+    },
     {
       "symbol": "SHIB/USDT",
       "direction": "SHORT",
@@ -70,48 +111,6 @@
       "timestamp": 1797445407.5294213,
       "hit1": false,
       "hit2": false
-    }
-  ],
-  "closed_trades": [
-    {
-      "symbol": "SEI/USDT",
-      "direction": "SHORT",
-      "entry": 0.02857,
-      "sl": 0.028794764748357293,
-      "t1": 0.02832275877680698,
-      "t2": 0.02807551755361396,
-      "lock": "15m+5m BEARISH \ud83d\udcc9",
-      "vol": "0.4x \u26a0\ufe0f",
-      "t1_pct": 0.87,
-      "t2_pct": 1.73,
-      "sl_pct": 0.79,
-      "score": 9.3,
-      "agree_txt": "59/76 indicators (78%)",
-      "groups": "Trend 22/26 | Momentum 14/24 | VolumeFlow 8/10 | Bands 8/8 | PriceAction 7/8",
-      "source": "OKX",
-      "timestamp": 1797350694.2640476,
-      "hit1": false,
-      "hit2": false
-    },
-    {
-      "symbol": "QTUM/USDT",
-      "direction": "SHORT",
-      "entry": 0.5471,
-      "sl": 0.5471,
-      "t1": 0.5439554084807996,
-      "t2": 0.5408108169615993,
-      "lock": "15m+5m BEARISH \ud83d\udcc9",
-      "vol": "0.1x \u26a0\ufe0f",
-      "t1_pct": 0.57,
-      "t2_pct": 1.15,
-      "sl_pct": 0.52,
-      "score": 9.1,
-      "agree_txt": "54/76 indicators (71%)",
-      "groups": "Trend 22/26 | Momentum 15/24 | VolumeFlow 7/10 | Bands 7/8 | PriceAction 3/8",
-      "source": "OKX",
-      "timestamp": 1797406868.045436,
-      "hit1": true,
-      "hit2": true
     }
   ]
 }
