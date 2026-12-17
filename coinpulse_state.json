@@ -1,16 +1,38 @@
 {
-  "date": "2026-12-17",
-  "daily_signals": 0,
-  "daily_losses": 3,
-  "total_signals": 5,
+  "date": "2026-12-18",
+  "daily_signals": 1,
+  "daily_losses": 0,
+  "total_signals": 6,
   "cooldowns": {
     "SEI/USDT": 1797350700.7884808,
     "QTUM/USDT": 1797406870.229582,
     "SHIB/USDT": 1797445416.5476127,
     "UNI/USDT": 1797445417.2745695,
-    "DOT/USDT": 1797445417.862438
+    "DOT/USDT": 1797445417.862438,
+    "ZIL/USDT": 1797546089.8387458
   },
-  "open_trades": [],
+  "open_trades": [
+    {
+      "symbol": "ZIL/USDT",
+      "direction": "LONG",
+      "entry": 0.0008343,
+      "sl": 0.0008213980385667956,
+      "t1": 0.0008484921575765248,
+      "t2": 0.0008626843151530496,
+      "lock": "15m+5m BULLISH \ud83d\ude80",
+      "vol": "0.5x \u26a0\ufe0f",
+      "t1_pct": 1.7,
+      "t2_pct": 3.4,
+      "sl_pct": 1.55,
+      "score": 9.2,
+      "agree_txt": "57/76 indicators (75%)",
+      "groups": "Trend 22/26 | Momentum 16/24 | VolumeFlow 6/10 | Bands 8/8 | PriceAction 5/8",
+      "source": "OKX",
+      "timestamp": 1797546087.2709465,
+      "hit1": false,
+      "hit2": false
+    }
+  ],
   "closed_trades": [
     {
       "symbol": "SEI/USDT",
