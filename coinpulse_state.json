@@ -1,15 +1,17 @@
 {
   "date": "2026-12-18",
-  "daily_signals": 1,
+  "daily_signals": 3,
   "daily_losses": 0,
-  "total_signals": 6,
+  "total_signals": 8,
   "cooldowns": {
     "SEI/USDT": 1797350700.7884808,
     "QTUM/USDT": 1797406870.229582,
     "SHIB/USDT": 1797445416.5476127,
     "UNI/USDT": 1797445417.2745695,
     "DOT/USDT": 1797445417.862438,
-    "ZIL/USDT": 1797546089.8387458
+    "ZIL/USDT": 1797546089.8387458,
+    "COMP/USDT": 1797577667.4356034,
+    "ZEC/USDT": 1797577668.2716744
   },
   "open_trades": [
     {
@@ -29,6 +31,46 @@
       "groups": "Trend 22/26 | Momentum 16/24 | VolumeFlow 6/10 | Bands 8/8 | PriceAction 5/8",
       "source": "OKX",
       "timestamp": 1797546087.2709465,
+      "hit1": false,
+      "hit2": false
+    },
+    {
+      "symbol": "COMP/USDT",
+      "direction": "SHORT",
+      "entry": 10.32,
+      "sl": 10.366833580049313,
+      "t1": 10.268483061945757,
+      "t2": 10.216966123891511,
+      "lock": "15m+5m BEARISH \ud83d\udcc9",
+      "vol": "1.0x \u2705",
+      "t1_pct": 0.5,
+      "t2_pct": 1.0,
+      "sl_pct": 0.45,
+      "score": 9.2,
+      "agree_txt": "56/76 indicators (74%)",
+      "groups": "Trend 23/26 | Momentum 12/24 | VolumeFlow 7/10 | Bands 8/8 | PriceAction 6/8",
+      "source": "OKX",
+      "timestamp": 1797577664.47221,
+      "hit1": false,
+      "hit2": false
+    },
+    {
+      "symbol": "ZEC/USDT",
+      "direction": "SHORT",
+      "entry": 646.55,
+      "sl": 648.3789924503837,
+      "t1": 644.5381083045778,
+      "t2": 642.5262166091557,
+      "lock": "15m+5m BEARISH \ud83d\udcc9",
+      "vol": "1.3x \u2705",
+      "t1_pct": 0.31,
+      "t2_pct": 0.62,
+      "sl_pct": 0.28,
+      "score": 9.2,
+      "agree_txt": "55/76 indicators (72%)",
+      "groups": "Trend 24/26 | Momentum 12/24 | VolumeFlow 6/10 | Bands 8/8 | PriceAction 5/8",
+      "source": "OKX",
+      "timestamp": 1797577665.4279473,
       "hit1": false,
       "hit2": false
     }
