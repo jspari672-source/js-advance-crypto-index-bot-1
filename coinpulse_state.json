@@ -1,8 +1,8 @@
 {
   "date": "2026-12-19",
-  "daily_signals": 2,
+  "daily_signals": 3,
   "daily_losses": 2,
-  "total_signals": 13,
+  "total_signals": 14,
   "cooldowns": {
     "SEI/USDT": 1797350700.7884808,
     "QTUM/USDT": 1797406870.229582,
@@ -16,29 +16,10 @@
     "HBAR/USDT": 1797618446.291728,
     "FET/USDT": 1797618446.9586327,
     "STX/USDT": 1797632203.7392402,
-    "LINK/USDT": 1797632204.4227479
+    "LINK/USDT": 1797632204.4227479,
+    "IMX/USDT": 1797661948.0160396
   },
   "open_trades": [
-    {
-      "symbol": "HBAR/USDT",
-      "direction": "LONG",
-      "entry": 0.04732,
-      "sl": 0.04732,
-      "t1": 0.04779641079588478,
-      "t2": 0.04827282159176956,
-      "lock": "15m+5m BULLISH \ud83d\ude80",
-      "vol": "0.3x \u26a0\ufe0f",
-      "t1_pct": 1.01,
-      "t2_pct": 2.01,
-      "sl_pct": 0.92,
-      "score": 9.4,
-      "agree_txt": "60/76 indicators (79%)",
-      "groups": "Trend 23/26 | Momentum 19/24 | VolumeFlow 5/10 | Bands 8/8 | PriceAction 5/8",
-      "source": "OKX",
-      "timestamp": 1797618443.302871,
-      "hit1": true,
-      "hit2": false
-    },
     {
       "symbol": "STX/USDT",
       "direction": "LONG",
@@ -77,6 +58,26 @@
       "source": "OKX",
       "timestamp": 1797632194.7673132,
       "hit1": true,
+      "hit2": false
+    },
+    {
+      "symbol": "IMX/USDT",
+      "direction": "LONG",
+      "entry": 0.07608,
+      "sl": 0.07572753030130755,
+      "t1": 0.07646771666856168,
+      "t2": 0.07685543333712337,
+      "lock": "15m+5m BULLISH \ud83d\ude80",
+      "vol": "1.9x \ud83d\udd25",
+      "t1_pct": 0.51,
+      "t2_pct": 1.02,
+      "sl_pct": 0.46,
+      "score": 9.3,
+      "agree_txt": "58/76 indicators (76%)",
+      "groups": "Trend 23/26 | Momentum 16/24 | VolumeFlow 7/10 | Bands 8/8 | PriceAction 4/8",
+      "source": "OKX",
+      "timestamp": 1797661942.327242,
+      "hit1": false,
       "hit2": false
     }
   ],
@@ -280,6 +281,26 @@
       "timestamp": 1797618438.7254128,
       "hit1": false,
       "hit2": false
+    },
+    {
+      "symbol": "HBAR/USDT",
+      "direction": "LONG",
+      "entry": 0.04732,
+      "sl": 0.04732,
+      "t1": 0.04779641079588478,
+      "t2": 0.04827282159176956,
+      "lock": "15m+5m BULLISH \ud83d\ude80",
+      "vol": "0.3x \u26a0\ufe0f",
+      "t1_pct": 1.01,
+      "t2_pct": 2.01,
+      "sl_pct": 0.92,
+      "score": 9.4,
+      "agree_txt": "60/76 indicators (79%)",
+      "groups": "Trend 23/26 | Momentum 19/24 | VolumeFlow 5/10 | Bands 8/8 | PriceAction 5/8",
+      "source": "OKX",
+      "timestamp": 1797618443.302871,
+      "hit1": true,
+      "hit2": true
     }
   ]
 }
