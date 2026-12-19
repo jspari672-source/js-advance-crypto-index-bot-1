@@ -24,7 +24,7 @@
       "symbol": "STX/USDT",
       "direction": "LONG",
       "entry": 0.1983,
-      "sl": 0.19545269140595464,
+      "sl": 0.1983,
       "t1": 0.2014320394534499,
       "t2": 0.2045640789068998,
       "lock": "15m+5m BULLISH \ud83d\ude80",
@@ -37,7 +37,7 @@
       "groups": "Trend 25/26 | Momentum 18/24 | VolumeFlow 8/10 | Bands 8/8 | PriceAction 6/8",
       "source": "OKX",
       "timestamp": 1797632198.6594517,
-      "hit1": false,
+      "hit1": true,
       "hit2": false
     },
     {
