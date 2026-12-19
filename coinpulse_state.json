@@ -63,7 +63,7 @@
       "symbol": "LINK/USDT",
       "direction": "LONG",
       "entry": 7.843,
-      "sl": 7.7828584689435845,
+      "sl": 7.843,
       "t1": 7.909155684162058,
       "t2": 7.975311368324115,
       "lock": "15m+5m BULLISH \ud83d\ude80",
@@ -76,7 +76,7 @@
       "groups": "Trend 24/26 | Momentum 18/24 | VolumeFlow 8/10 | Bands 7/8 | PriceAction 7/8",
       "source": "OKX",
       "timestamp": 1797632194.7673132,
-      "hit1": false,
+      "hit1": true,
       "hit2": false
     }
   ],
