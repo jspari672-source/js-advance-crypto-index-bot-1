@@ -1,7 +1,7 @@
 {
   "date": "2026-12-19",
   "daily_signals": 3,
-  "daily_losses": 2,
+  "daily_losses": 3,
   "total_signals": 14,
   "cooldowns": {
     "SEI/USDT": 1797350700.7884808,
@@ -58,26 +58,6 @@
       "source": "OKX",
       "timestamp": 1797632194.7673132,
       "hit1": true,
-      "hit2": false
-    },
-    {
-      "symbol": "IMX/USDT",
-      "direction": "LONG",
-      "entry": 0.07608,
-      "sl": 0.07572753030130755,
-      "t1": 0.07646771666856168,
-      "t2": 0.07685543333712337,
-      "lock": "15m+5m BULLISH \ud83d\ude80",
-      "vol": "1.9x \ud83d\udd25",
-      "t1_pct": 0.51,
-      "t2_pct": 1.02,
-      "sl_pct": 0.46,
-      "score": 9.3,
-      "agree_txt": "58/76 indicators (76%)",
-      "groups": "Trend 23/26 | Momentum 16/24 | VolumeFlow 7/10 | Bands 8/8 | PriceAction 4/8",
-      "source": "OKX",
-      "timestamp": 1797661942.327242,
-      "hit1": false,
       "hit2": false
     }
   ],
@@ -301,6 +281,26 @@
       "timestamp": 1797618443.302871,
       "hit1": true,
       "hit2": true
+    },
+    {
+      "symbol": "IMX/USDT",
+      "direction": "LONG",
+      "entry": 0.07608,
+      "sl": 0.07572753030130755,
+      "t1": 0.07646771666856168,
+      "t2": 0.07685543333712337,
+      "lock": "15m+5m BULLISH \ud83d\ude80",
+      "vol": "1.9x \ud83d\udd25",
+      "t1_pct": 0.51,
+      "t2_pct": 1.02,
+      "sl_pct": 0.46,
+      "score": 9.3,
+      "agree_txt": "58/76 indicators (76%)",
+      "groups": "Trend 23/26 | Momentum 16/24 | VolumeFlow 7/10 | Bands 8/8 | PriceAction 4/8",
+      "source": "OKX",
+      "timestamp": 1797661942.327242,
+      "hit1": false,
+      "hit2": false
     }
   ]
 }
