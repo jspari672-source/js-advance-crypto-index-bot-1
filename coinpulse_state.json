@@ -25,48 +25,7 @@
     "FIL/USDT": 1797800013.5923064,
     "BAT/USDT": 1797800014.2759275
   },
-  "open_trades": [
-    {
-      "symbol": "FIL/USDT",
-      "direction": "SHORT",
-      "entry": 0.4507,
-      "sl": 0.45318717630769056,
-      "t1": 0.44796410606154036,
-      "t2": 0.4452282121230807,
-      "lock": "15m+5m BEARISH \ud83d\udcc9",
-      "vol": "0.9x \u26a0\ufe0f",
-      "t1_pct": 0.61,
-      "t2_pct": 1.21,
-      "sl_pct": 0.55,
-      "score": 9.2,
-      "agree_txt": "56/76 indicators (74%)",
-      "groups": "Trend 25/26 | Momentum 16/24 | VolumeFlow 6/10 | Bands 5/8 | PriceAction 4/8",
-      "source": "OKX",
-      "timestamp": 1797800007.9872332,
-      "hit1": false,
-      "hit2": false
-    },
-    {
-      "symbol": "BAT/USDT",
-      "direction": "SHORT",
-      "entry": 0.06437,
-      "sl": 0.06465688085225146,
-      "t1": 0.06405443106252338,
-      "t2": 0.06373886212504677,
-      "lock": "15m+5m BEARISH \ud83d\udcc9",
-      "vol": "0.7x \u26a0\ufe0f",
-      "t1_pct": 0.49,
-      "t2_pct": 0.98,
-      "sl_pct": 0.45,
-      "score": 9.2,
-      "agree_txt": "57/76 indicators (75%)",
-      "groups": "Trend 22/26 | Momentum 18/24 | VolumeFlow 5/10 | Bands 6/8 | PriceAction 6/8",
-      "source": "OKX",
-      "timestamp": 1797800011.1553082,
-      "hit1": false,
-      "hit2": false
-    }
-  ],
+  "open_trades": [],
   "closed_trades": [
     {
       "symbol": "SEI/USDT",
@@ -427,6 +386,46 @@
       "timestamp": 1797721938.6109364,
       "hit1": false,
       "hit2": false
+    },
+    {
+      "symbol": "FIL/USDT",
+      "direction": "SHORT",
+      "entry": 0.4507,
+      "sl": 0.4507,
+      "t1": 0.44796410606154036,
+      "t2": 0.4452282121230807,
+      "lock": "15m+5m BEARISH \ud83d\udcc9",
+      "vol": "0.9x \u26a0\ufe0f",
+      "t1_pct": 0.61,
+      "t2_pct": 1.21,
+      "sl_pct": 0.55,
+      "score": 9.2,
+      "agree_txt": "56/76 indicators (74%)",
+      "groups": "Trend 25/26 | Momentum 16/24 | VolumeFlow 6/10 | Bands 5/8 | PriceAction 4/8",
+      "source": "OKX",
+      "timestamp": 1797800007.9872332,
+      "hit1": true,
+      "hit2": true
+    },
+    {
+      "symbol": "BAT/USDT",
+      "direction": "SHORT",
+      "entry": 0.06437,
+      "sl": 0.06437,
+      "t1": 0.06405443106252338,
+      "t2": 0.06373886212504677,
+      "lock": "15m+5m BEARISH \ud83d\udcc9",
+      "vol": "0.7x \u26a0\ufe0f",
+      "t1_pct": 0.49,
+      "t2_pct": 0.98,
+      "sl_pct": 0.45,
+      "score": 9.2,
+      "agree_txt": "57/76 indicators (75%)",
+      "groups": "Trend 22/26 | Momentum 18/24 | VolumeFlow 5/10 | Bands 6/8 | PriceAction 6/8",
+      "source": "OKX",
+      "timestamp": 1797800011.1553082,
+      "hit1": true,
+      "hit2": true
     }
   ]
 }
