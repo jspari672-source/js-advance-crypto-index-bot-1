@@ -31,26 +31,6 @@
   },
   "open_trades": [
     {
-      "symbol": "ORDI/USDT",
-      "direction": "SHORT",
-      "entry": 2.191,
-      "sl": 2.191,
-      "t1": 2.176375962835312,
-      "t2": 2.161751925670624,
-      "lock": "15m+5m BEARISH \ud83d\udcc9",
-      "vol": "0.3x \u26a0\ufe0f",
-      "t1_pct": 0.67,
-      "t2_pct": 1.33,
-      "sl_pct": 0.61,
-      "score": 9.4,
-      "agree_txt": "61/76 indicators (80%)",
-      "groups": "Trend 25/26 | Momentum 16/24 | VolumeFlow 7/10 | Bands 7/8 | PriceAction 6/8",
-      "source": "OKX",
-      "timestamp": 1797854048.6597068,
-      "hit1": true,
-      "hit2": false
-    },
-    {
       "symbol": "ATOM/USDT",
       "direction": "SHORT",
       "entry": 0.894,
@@ -511,6 +491,26 @@
       "timestamp": 1797854050.9020329,
       "hit1": false,
       "hit2": false
+    },
+    {
+      "symbol": "ORDI/USDT",
+      "direction": "SHORT",
+      "entry": 2.191,
+      "sl": 2.191,
+      "t1": 2.176375962835312,
+      "t2": 2.161751925670624,
+      "lock": "15m+5m BEARISH \ud83d\udcc9",
+      "vol": "0.3x \u26a0\ufe0f",
+      "t1_pct": 0.67,
+      "t2_pct": 1.33,
+      "sl_pct": 0.61,
+      "score": 9.4,
+      "agree_txt": "61/76 indicators (80%)",
+      "groups": "Trend 25/26 | Momentum 16/24 | VolumeFlow 7/10 | Bands 7/8 | PriceAction 6/8",
+      "source": "OKX",
+      "timestamp": 1797854048.6597068,
+      "hit1": true,
+      "hit2": true
     }
   ]
 }
