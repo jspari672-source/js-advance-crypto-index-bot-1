@@ -14,27 +14,34 @@ import requests
 
 # ============================================================
 # ULTIMATE 76-INDICATOR FULL-CONFLUENCE CRYPTO BOT (15m + 5m)
+# + STRICT FILTERS (VOL/MOM/BANDS/VOTE)
 # ============================================================
 
 BASE_DIR = Path(__file__).resolve().parent
 STATE_FILE = BASE_DIR / "coinpulse_state.json"
 
-# --- TELEGRAM CREDENTIALS ---
+# --- TELEGRAM CREDENTIALS (waise hi) ---
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "9019385803:AAGViyUCiSHR5QhRHzGYbfIZEkMucVkL4vo").strip()
 CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "8614440597").strip()
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
-# --- TIMEFRAMES & 76-INDICATOR CONFLUENCE SETTINGS ---
-TIMEFRAME_ENTRY = "5m"     # 5-Minute Entry Chart
-TIMEFRAME_CONF = "15m"     # 15-Minute Confirmation Chart
+# --- TIMEFRAMES ---
+TIMEFRAME_ENTRY = "5m"
+TIMEFRAME_CONF = "15m"
 
-VOTE_MIN = 0.70            # Kam se kam 70% (54/76) indicators ek hi direction mein
-OPP_MAX = 0.15             # Ulti direction ke indicators 15% se kam
-FRESH_CANDLES = True       # Late entry se bachne ke liye fresh breakout filter
-ADX_MIN = 18.0             # 15m chart par minimum trend strength
+# --- STRICT CONFLUENCE SETTINGS (UPDATED) ---
+VOTE_MIN = 0.78            # 78% (60/76) — pehle 0.70 tha
+OPP_MAX = 0.15
+FRESH_CANDLES = True
+ADX_MIN = 18.0
 
-MAX_DAILY_SIGNALS = 15     # Rozana maximum 15 signals
+# --- NAYE STRICT FILTERS ---
+VOL_MIN = 1.0              # Volume 1.0x se kam ho to signal skip
+MOM_MIN = 16               # Momentum 16/24 se kam ho to skip
+BANDS_MAX = 7              # Bands 7/8 se zyada ho to skip (overbought)
+
+MAX_DAILY_SIGNALS = 15
 MAX_OPEN_TRADES = 3
 COOLDOWN_MINUTES = 90
 MAX_DAILY_LOSSES = 3
@@ -54,7 +61,6 @@ GROUPS = {
     "PriceAction": ["ha", "three_candles", "structure", "pivot"],
 }
 
-# TOP LIQUID CRYPTO COINS (Duplicates Cleaned)
 PAIRS = list(dict.fromkeys([
     "BTC/USDT", "ETH/USDT", "SOL/USDT", "BNB/USDT", "XRP/USDT", "ADA/USDT", "AVAX/USDT",
     "DOGE/USDT", "DOT/USDT", "LINK/USDT", "MATIC/USDT", "TON/USDT", "SHIB/USDT", "LTC/USDT",
@@ -222,7 +228,7 @@ def add_all_indicators(df):
     df = df.copy()
     o, h, l, c, v = df["open"], df["high"], df["low"], df["close"], df["volume"]
 
-    # 1. Trend Moving Averages (EMA, SMA, HMA, VWMA)
+    # 1. Trend Moving Averages
     df["ema9"] = c.ewm(span=9, adjust=False).mean()
     df["ema20"] = c.ewm(span=20, adjust=False).mean()
     df["ema21"] = c.ewm(span=21, adjust=False).mean()
@@ -231,12 +237,10 @@ def add_all_indicators(df):
     df["sma20"] = c.rolling(20).mean()
     df["sma50"] = c.rolling(50).mean()
 
-    # Hull Moving Average (HMA 16)
     wma_half = _wma(c, 8)
     wma_full = _wma(c, 16)
     df["hma"] = _wma(2 * wma_half - wma_full, 4)
 
-    # Volume Weighted Moving Average (VWMA 20)
     df["vwma"] = (c * v).rolling(20).sum() / v.rolling(20).sum().replace(0, np.nan)
 
     # 2. MACD & TSI
@@ -282,7 +286,7 @@ def add_all_indicators(df):
     df["aroon_up"] = 100 * h.rolling(15).apply(lambda y: np.argmax(y) / 14.0, raw=True)
     df["aroon_dn"] = 100 * l.rolling(15).apply(lambda y: np.argmin(y) / 14.0, raw=True)
 
-    # 5. Supertrend (10, 3.0), Parabolic SAR, Ichimoku & Linear Regression
+    # 5. Supertrend, PSAR, Ichimoku & Linreg
     hl2 = (h + l) / 2.0
     atr10 = tr.ewm(alpha=1 / 10, adjust=False).mean()
     ub = (hl2 + 3.0 * atr10).values
@@ -308,7 +312,7 @@ def add_all_indicators(df):
     x = np.arange(20) - 9.5
     df["linreg"] = c.rolling(20).apply(lambda y: (x * y).sum() / (x ** 2).sum(), raw=True)
 
-    # 6. Oscillators (Stoch, CCI, Williams %R, ROC, AO, Fisher Transform)
+    # 6. Oscillators
     ll14, hh14 = l.rolling(14).min(), h.rolling(14).max()
     rngs = (hh14 - ll14).replace(0, np.nan)
     df["stk"] = 100 * (c - ll14) / rngs
@@ -326,7 +330,7 @@ def add_all_indicators(df):
     val_smooth = val.ewm(span=3, adjust=False).mean().clip(-0.99, 0.99)
     df["fisher"] = 0.5 * np.log((1 + val_smooth) / (1 - val_smooth))
 
-    # 7. Volume & Money Flow (OBV, VWAP, MFI, CMF, Volume Ratio)
+    # 7. Volume & Money Flow
     df["vol_ratio"] = v / v.rolling(20).mean().replace(0, np.nan)
     df["obv"] = (np.sign(c.diff()).fillna(0) * v).cumsum()
     df["obv_ema"] = df["obv"].ewm(span=20, adjust=False).mean()
@@ -341,14 +345,14 @@ def add_all_indicators(df):
     mf_mult = ((c - l) - (h - c)) / (h - l).replace(0, np.nan)
     df["cmf"] = (mf_mult * v).rolling(20).sum() / v.rolling(20).sum().replace(0, np.nan)
 
-    # 8. Bands, Channels & Chandelier Exit
+    # 8. Bands, Channels & Chandelier
     mid, sd = c.rolling(20).mean(), c.rolling(20).std().replace(0, np.nan)
     df["pctb"] = (c - (mid - 2 * sd)) / (4 * sd)
     df["don_mid"] = (h.rolling(20).max() + l.rolling(20).min()) / 2
     df["chand_long"] = h.rolling(22).max() - 3.0 * df["atr"]
     df["chand_short"] = l.rolling(22).min() + 3.0 * df["atr"]
 
-    # 9. Price Action (Heikin Ashi, Structure, Daily Pivot)
+    # 9. Price Action
     hac = ((o + h + l + c) / 4).values
     hao = np.zeros(len(df))
     hao[0] = (o.iloc[0] + c.iloc[0]) / 2
@@ -440,7 +444,7 @@ def get_btc_bias():
 
 
 def analyze(symbol, btc_bias="BOTH"):
-    # 15m Master Chart Fetch
+    # 15m Master Chart
     df15_raw, src = fetch_ohlcv(symbol, TIMEFRAME_CONF, limit=250)
     if df15_raw is None:
         return None
@@ -449,20 +453,18 @@ def analyze(symbol, btc_bias="BOTH"):
     if pd.isna(h15["adx"]) or h15["adx"] < ADX_MIN:
         return None
 
-    # 15m Master Direction Check (Single Direction Lock)
     bull_15m = (h15["close"] > h15["ema50"]) and (h15["st_dir"] == 1)
     bear_15m = (h15["close"] < h15["ema50"]) and (h15["st_dir"] == -1)
     if not (bull_15m or bear_15m):
         return None
 
-    # BTC Trend Alignment Check (Altcoins follow BTC)
     if symbol != "BTC/USDT":
         if bull_15m and btc_bias == "SHORT":
             return None
         if bear_15m and btc_bias == "LONG":
             return None
 
-    # 5m Entry Chart Fetch
+    # 5m Entry Chart
     df5_raw, _ = fetch_ohlcv(symbol, TIMEFRAME_ENTRY, limit=250, preferred_ex=src)
     if df5_raw is None:
         return None
@@ -471,17 +473,15 @@ def analyze(symbol, btc_bias="BOTH"):
     if any(pd.isna(c5[k]) for k in ["atr", "rsi", "adx"]) or c5["atr"] <= 0:
         return None
 
-    # Combine 38 (5m) + 38 (15m) = 76 Indicators
     v5 = compute_38_votes(d5)
     v15 = compute_38_votes(d15).shift(1).reindex(d5.index, method="ffill").add_prefix("h_")
     vall = pd.concat([v5, v15], axis=1).fillna(0)
-    total = vall.shape[1]  # 76
+    total = vall.shape[1]
 
     buy_pct = (vall == 1).sum(axis=1) / total
     sell_pct = (vall == -1).sum(axis=1) / total
     b, s = float(buy_pct.iloc[-1]), float(sell_pct.iloc[-1])
 
-    # Strict 1-Direction Agreement Filter (15m + 5m Aligned)
     if bull_15m and b >= VOTE_MIN and s <= OPP_MAX:
         is_long = True
     elif bear_15m and s >= VOTE_MIN and b <= OPP_MAX:
@@ -489,12 +489,12 @@ def analyze(symbol, btc_bias="BOTH"):
     else:
         return None
 
-    # Fresh Entry Filter (no stale trends)
+    # Fresh Entry Filter
     ser = buy_pct if is_long else sell_pct
     if FRESH_CANDLES and not (ser.iloc[-4:-1] < VOTE_MIN).any():
         return None
 
-    # 5m Candle Confirmation & RSI Extreme Protection
+    # 5m Candle Confirmation
     rng = c5["high"] - c5["low"]
     body = abs(c5["close"] - c5["open"])
     if rng <= 0 or (body / rng) < 0.30 or rng > 2.8 * c5["atr"]:
@@ -504,9 +504,30 @@ def analyze(symbol, btc_bias="BOTH"):
     if (is_long and c5["rsi"] > 75) or ((not is_long) and c5["rsi"] < 25):
         return None
 
-    agree = b if is_long else s
-    last = vall.iloc[-1]
+    # ========================================================
+    # --- STRICT FILTERS ADD KIYE GAYE HAIN (DASH/SNX BLOCK) ---
+    # ========================================================
+    # 1. Volume Filter (0.1x wale signal block)
+    vol_ratio = float(c5["vol_ratio"]) if not pd.isna(c5["vol_ratio"]) else 0.0
+    if vol_ratio < VOL_MIN:
+        return None
+
+    # 2. Bands Filter (8/8 overbought block)
     want = 1 if is_long else -1
+    last = vall.iloc[-1]
+    bands_cols = [n for n in GROUPS["Bands"]] + ["h_" + n for n in GROUPS["Bands"]]
+    bands_score = int((last[bands_cols] == want).sum())
+    if bands_score > BANDS_MAX:
+        return None
+
+    # 3. Momentum Filter (weak momentum block)
+    mom_cols = [n for n in GROUPS["Momentum"]] + ["h_" + n for n in GROUPS["Momentum"]]
+    mom_score = int((last[mom_cols] == want).sum())
+    if mom_score < MOM_MIN:
+        return None
+    # ========================================================
+
+    agree = b if is_long else s
     n_agree = int((last == want).sum())
 
     gtxt = []
@@ -514,7 +535,6 @@ def analyze(symbol, btc_bias="BOTH"):
         cols = [n for n in names] + ["h_" + n for n in names]
         gtxt.append(f"{g} {int((last[cols] == want).sum())}/{len(cols)}")
 
-    vol_ratio = float(c5["vol_ratio"]) if not pd.isna(c5["vol_ratio"]) else 0.0
     vol_str = f"{vol_ratio:.1f}x 🔥" if vol_ratio >= 1.5 else (f"{vol_ratio:.1f}x ✅" if vol_ratio >= 1.0 else f"{vol_ratio:.1f}x ⚠️")
 
     direction = "LONG" if is_long else "SHORT"
@@ -679,7 +699,7 @@ def main():
         save_state(state)
         return
     if "--loop" in sys.argv:
-        telegram("🚀 <b>76-INDICATOR CRYPTO PRO BOT STARTED</b>\n15m + 5m Single Direction Lock | Max 15 Signals/Day!")
+        telegram("🚀 <b>76-INDICATOR STRICT PRO BOT STARTED</b>\nVOTE 78% | VOL 1.0x | MOM 16/24 | BANDS <=7/8\nMax 15 Signals/Day!")
         start_time = time.time()
         while time.time() - start_time < 840:
             try:
