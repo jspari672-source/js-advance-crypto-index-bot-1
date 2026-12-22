@@ -1,7 +1,7 @@
 {
   "date": "2026-12-22",
   "daily_signals": 1,
-  "daily_losses": 1,
+  "daily_losses": 2,
   "total_signals": 24,
   "cooldowns": {
     "SEI/USDT": 1797350700.7884808,
@@ -29,28 +29,7 @@
     "SNX/USDT": 1797854056.886119,
     "ATOM/USDT": 1797877849.736983
   },
-  "open_trades": [
-    {
-      "symbol": "ATOM/USDT",
-      "direction": "SHORT",
-      "entry": 0.894,
-      "sl": 0.8995689385943861,
-      "t1": 0.8878741675461753,
-      "t2": 0.8817483350923506,
-      "lock": "15m+5m BEARISH \ud83d\udcc9",
-      "vol": "1.5x \ud83d\udd25",
-      "t1_pct": 0.69,
-      "t2_pct": 1.37,
-      "sl_pct": 0.62,
-      "score": 9.6,
-      "agree_txt": "65/76 indicators (86%)",
-      "groups": "Trend 26/26 | Momentum 17/24 | VolumeFlow 9/10 | Bands 7/8 | PriceAction 6/8",
-      "source": "OKX",
-      "timestamp": 1797877841.9458153,
-      "hit1": false,
-      "hit2": false
-    }
-  ],
+  "open_trades": [],
   "closed_trades": [
     {
       "symbol": "SEI/USDT",
@@ -511,6 +490,26 @@
       "timestamp": 1797854048.6597068,
       "hit1": true,
       "hit2": true
+    },
+    {
+      "symbol": "ATOM/USDT",
+      "direction": "SHORT",
+      "entry": 0.894,
+      "sl": 0.8995689385943861,
+      "t1": 0.8878741675461753,
+      "t2": 0.8817483350923506,
+      "lock": "15m+5m BEARISH \ud83d\udcc9",
+      "vol": "1.5x \ud83d\udd25",
+      "t1_pct": 0.69,
+      "t2_pct": 1.37,
+      "sl_pct": 0.62,
+      "score": 9.6,
+      "agree_txt": "65/76 indicators (86%)",
+      "groups": "Trend 26/26 | Momentum 17/24 | VolumeFlow 9/10 | Bands 7/8 | PriceAction 6/8",
+      "source": "OKX",
+      "timestamp": 1797877841.9458153,
+      "hit1": false,
+      "hit2": false
     }
   ]
 }
