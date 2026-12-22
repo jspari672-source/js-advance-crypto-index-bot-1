@@ -1,8 +1,8 @@
 {
   "date": "2026-12-22",
-  "daily_signals": 1,
+  "daily_signals": 2,
   "daily_losses": 2,
-  "total_signals": 24,
+  "total_signals": 25,
   "cooldowns": {
     "SEI/USDT": 1797350700.7884808,
     "QTUM/USDT": 1797406870.229582,
@@ -27,9 +27,31 @@
     "ORDI/USDT": 1797854055.714728,
     "GRT/USDT": 1797854056.4202032,
     "SNX/USDT": 1797854056.886119,
-    "ATOM/USDT": 1797877849.736983
+    "ATOM/USDT": 1797877849.736983,
+    "INJ/USDT": 1797957705.4316301
   },
-  "open_trades": [],
+  "open_trades": [
+    {
+      "symbol": "INJ/USDT",
+      "direction": "SHORT",
+      "entry": 4.815,
+      "sl": 4.847705143639729,
+      "t1": 4.779024341996299,
+      "t2": 4.743048683992598,
+      "lock": "15m+5m BEARISH \ud83d\udcc9",
+      "vol": "1.1x \u2705",
+      "t1_pct": 0.75,
+      "t2_pct": 1.49,
+      "sl_pct": 0.68,
+      "score": 9.4,
+      "agree_txt": "61/76 indicators (80%)",
+      "groups": "Trend 25/26 | Momentum 17/24 | VolumeFlow 8/10 | Bands 6/8 | PriceAction 5/8",
+      "source": "OKX",
+      "timestamp": 1797957699.4851952,
+      "hit1": false,
+      "hit2": false
+    }
+  ],
   "closed_trades": [
     {
       "symbol": "SEI/USDT",
