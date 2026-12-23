@@ -1,8 +1,8 @@
 {
   "date": "2026-12-23",
-  "daily_signals": 0,
+  "daily_signals": 2,
   "daily_losses": 1,
-  "total_signals": 25,
+  "total_signals": 27,
   "cooldowns": {
     "SEI/USDT": 1797350700.7884808,
     "QTUM/USDT": 1797406870.229582,
@@ -26,11 +26,53 @@
     "BAT/USDT": 1797800014.2759275,
     "ORDI/USDT": 1797854055.714728,
     "GRT/USDT": 1797854056.4202032,
-    "SNX/USDT": 1797854056.886119,
+    "SNX/USDT": 1798039039.9371505,
     "ATOM/USDT": 1797877849.736983,
-    "INJ/USDT": 1797957705.4316301
+    "INJ/USDT": 1797957705.4316301,
+    "LTC/USDT": 1798039040.782925
   },
-  "open_trades": [],
+  "open_trades": [
+    {
+      "symbol": "SNX/USDT",
+      "direction": "SHORT",
+      "entry": 0.1122,
+      "sl": 0.11318887404545505,
+      "t1": 0.11111223854999944,
+      "t2": 0.11002447709999888,
+      "lock": "15m+5m BEARISH \ud83d\udcc9",
+      "vol": "3.0x \ud83d\udd25",
+      "t1_pct": 0.97,
+      "t2_pct": 1.94,
+      "sl_pct": 0.88,
+      "score": 9.6,
+      "agree_txt": "66/76 indicators (87%)",
+      "groups": "Trend 24/26 | Momentum 20/24 | VolumeFlow 8/10 | Bands 7/8 | PriceAction 7/8",
+      "source": "OKX",
+      "timestamp": 1798039035.759817,
+      "hit1": false,
+      "hit2": false
+    },
+    {
+      "symbol": "LTC/USDT",
+      "direction": "SHORT",
+      "entry": 41.33,
+      "sl": 41.64802087634751,
+      "t1": 40.98017703601774,
+      "t2": 40.63035407203548,
+      "lock": "15m+5m BEARISH \ud83d\udcc9",
+      "vol": "1.1x \u2705",
+      "t1_pct": 0.85,
+      "t2_pct": 1.69,
+      "sl_pct": 0.77,
+      "score": 9.5,
+      "agree_txt": "64/76 indicators (84%)",
+      "groups": "Trend 22/26 | Momentum 18/24 | VolumeFlow 10/10 | Bands 7/8 | PriceAction 7/8",
+      "source": "OKX",
+      "timestamp": 1798039031.434282,
+      "hit1": false,
+      "hit2": false
+    }
+  ],
   "closed_trades": [
     {
       "symbol": "SEI/USDT",
