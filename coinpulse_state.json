@@ -35,26 +35,6 @@
   },
   "open_trades": [
     {
-      "symbol": "AVAX/USDT",
-      "direction": "LONG",
-      "entry": 5.779,
-      "sl": 5.779,
-      "t1": 5.804382461456545,
-      "t2": 5.829764922913092,
-      "lock": "15m+5m BULLISH \ud83d\ude80",
-      "vol": "4.9x \ud83d\udd25",
-      "t1_pct": 0.44,
-      "t2_pct": 0.88,
-      "sl_pct": 0.4,
-      "score": 9.6,
-      "agree_txt": "66/76 indicators (87%)",
-      "groups": "Trend 25/26 | Momentum 19/24 | VolumeFlow 9/10 | Bands 7/8 | PriceAction 6/8",
-      "source": "OKX",
-      "timestamp": 1798058754.334013,
-      "hit1": true,
-      "hit2": false
-    },
-    {
       "symbol": "AAVE/USDT",
       "direction": "LONG",
       "entry": 92.34,
@@ -635,6 +615,26 @@
       "timestamp": 1798058754.0695474,
       "hit1": false,
       "hit2": false
+    },
+    {
+      "symbol": "AVAX/USDT",
+      "direction": "LONG",
+      "entry": 5.779,
+      "sl": 5.779,
+      "t1": 5.804382461456545,
+      "t2": 5.829764922913092,
+      "lock": "15m+5m BULLISH \ud83d\ude80",
+      "vol": "4.9x \ud83d\udd25",
+      "t1_pct": 0.44,
+      "t2_pct": 0.88,
+      "sl_pct": 0.4,
+      "score": 9.6,
+      "agree_txt": "66/76 indicators (87%)",
+      "groups": "Trend 25/26 | Momentum 19/24 | VolumeFlow 9/10 | Bands 7/8 | PriceAction 6/8",
+      "source": "OKX",
+      "timestamp": 1798058754.334013,
+      "hit1": true,
+      "hit2": true
     }
   ]
 }
