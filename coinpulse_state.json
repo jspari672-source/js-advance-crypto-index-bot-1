@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-24",
-  "daily_signals": 3,
-  "daily_losses": 3,
+  "date": "2026-12-25",
+  "daily_signals": 0,
+  "daily_losses": 0,
   "total_signals": 30,
   "cooldowns": {
     "SEI/USDT": 1797350700.7884808,
