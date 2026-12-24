@@ -1,7 +1,7 @@
 {
   "date": "2026-12-24",
   "daily_signals": 3,
-  "daily_losses": 2,
+  "daily_losses": 3,
   "total_signals": 30,
   "cooldowns": {
     "SEI/USDT": 1797350700.7884808,
@@ -38,7 +38,7 @@
       "symbol": "AVAX/USDT",
       "direction": "LONG",
       "entry": 5.779,
-      "sl": 5.755925035039503,
+      "sl": 5.779,
       "t1": 5.804382461456545,
       "t2": 5.829764922913092,
       "lock": "15m+5m BULLISH \ud83d\ude80",
@@ -51,27 +51,7 @@
       "groups": "Trend 25/26 | Momentum 19/24 | VolumeFlow 9/10 | Bands 7/8 | PriceAction 6/8",
       "source": "OKX",
       "timestamp": 1798058754.334013,
-      "hit1": false,
-      "hit2": false
-    },
-    {
-      "symbol": "BNB/USDT",
-      "direction": "LONG",
-      "entry": 454.8,
-      "sl": 453.3965837422671,
-      "t1": 456.3437578835062,
-      "t2": 457.8875157670124,
-      "lock": "15m+5m BULLISH \ud83d\ude80",
-      "vol": "3.3x \ud83d\udd25",
-      "t1_pct": 0.34,
-      "t2_pct": 0.68,
-      "sl_pct": 0.31,
-      "score": 9.5,
-      "agree_txt": "63/76 indicators (83%)",
-      "groups": "Trend 25/26 | Momentum 18/24 | VolumeFlow 8/10 | Bands 7/8 | PriceAction 5/8",
-      "source": "OKX",
-      "timestamp": 1798058754.0695474,
-      "hit1": false,
+      "hit1": true,
       "hit2": false
     },
     {
@@ -633,6 +613,26 @@
       "groups": "Trend 22/26 | Momentum 18/24 | VolumeFlow 10/10 | Bands 7/8 | PriceAction 7/8",
       "source": "OKX",
       "timestamp": 1798039031.434282,
+      "hit1": false,
+      "hit2": false
+    },
+    {
+      "symbol": "BNB/USDT",
+      "direction": "LONG",
+      "entry": 454.8,
+      "sl": 453.3965837422671,
+      "t1": 456.3437578835062,
+      "t2": 457.8875157670124,
+      "lock": "15m+5m BULLISH \ud83d\ude80",
+      "vol": "3.3x \ud83d\udd25",
+      "t1_pct": 0.34,
+      "t2_pct": 0.68,
+      "sl_pct": 0.31,
+      "score": 9.5,
+      "agree_txt": "63/76 indicators (83%)",
+      "groups": "Trend 25/26 | Momentum 18/24 | VolumeFlow 8/10 | Bands 7/8 | PriceAction 5/8",
+      "source": "OKX",
+      "timestamp": 1798058754.0695474,
       "hit1": false,
       "hit2": false
     }
