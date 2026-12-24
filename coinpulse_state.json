@@ -33,28 +33,7 @@
     "AVAX/USDT": 1798058762.659851,
     "AAVE/USDT": 1798058763.7476606
   },
-  "open_trades": [
-    {
-      "symbol": "AAVE/USDT",
-      "direction": "LONG",
-      "entry": 92.34,
-      "sl": 91.81702245604941,
-      "t1": 92.91527529834565,
-      "t2": 93.49055059669129,
-      "lock": "15m+5m BULLISH \ud83d\ude80",
-      "vol": "1.4x \u2705",
-      "t1_pct": 0.62,
-      "t2_pct": 1.25,
-      "sl_pct": 0.57,
-      "score": 9.5,
-      "agree_txt": "63/76 indicators (83%)",
-      "groups": "Trend 25/26 | Momentum 17/24 | VolumeFlow 8/10 | Bands 7/8 | PriceAction 6/8",
-      "source": "OKX",
-      "timestamp": 1798058756.435119,
-      "hit1": false,
-      "hit2": false
-    }
-  ],
+  "open_trades": [],
   "closed_trades": [
     {
       "symbol": "SEI/USDT",
@@ -633,6 +612,26 @@
       "groups": "Trend 25/26 | Momentum 19/24 | VolumeFlow 9/10 | Bands 7/8 | PriceAction 6/8",
       "source": "OKX",
       "timestamp": 1798058754.334013,
+      "hit1": true,
+      "hit2": true
+    },
+    {
+      "symbol": "AAVE/USDT",
+      "direction": "LONG",
+      "entry": 92.34,
+      "sl": 92.34,
+      "t1": 92.91527529834565,
+      "t2": 93.49055059669129,
+      "lock": "15m+5m BULLISH \ud83d\ude80",
+      "vol": "1.4x \u2705",
+      "t1_pct": 0.62,
+      "t2_pct": 1.25,
+      "sl_pct": 0.57,
+      "score": 9.5,
+      "agree_txt": "63/76 indicators (83%)",
+      "groups": "Trend 25/26 | Momentum 17/24 | VolumeFlow 8/10 | Bands 7/8 | PriceAction 6/8",
+      "source": "OKX",
+      "timestamp": 1798058756.435119,
       "hit1": true,
       "hit2": true
     }
