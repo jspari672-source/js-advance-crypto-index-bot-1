@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-27",
-  "daily_signals": 2,
+  "date": "2026-12-28",
+  "daily_signals": 0,
   "daily_losses": 0,
   "total_signals": 33,
   "cooldowns": {
@@ -61,7 +61,7 @@
       "symbol": "MAGIC/USDT",
       "direction": "SHORT",
       "entry": 0.07737,
-      "sl": 0.0777817634909425,
+      "sl": 0.07737,
       "t1": 0.07691706015996325,
       "t2": 0.07646412031992648,
       "lock": "15m+5m BEARISH \ud83d\udcc9",
@@ -74,7 +74,7 @@
       "groups": "Trend 24/26 | Momentum 21/24 | VolumeFlow 5/10 | Bands 5/8 | PriceAction 6/8",
       "source": "OKX",
       "timestamp": 1798389007.4919178,
-      "hit1": false,
+      "hit1": true,
       "hit2": false
     }
   ],
