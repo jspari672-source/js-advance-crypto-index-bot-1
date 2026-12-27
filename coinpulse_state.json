@@ -34,28 +34,7 @@
     "AAVE/USDT": 1798058763.7476606,
     "NEO/USDT": 1798279206.6516442
   },
-  "open_trades": [
-    {
-      "symbol": "NEO/USDT",
-      "direction": "SHORT",
-      "entry": 1.388,
-      "sl": 1.388,
-      "t1": 1.3819212104429108,
-      "t2": 1.3758424208858218,
-      "lock": "15m+5m BEARISH \ud83d\udcc9",
-      "vol": "8.1x \ud83d\udd25",
-      "t1_pct": 0.44,
-      "t2_pct": 0.88,
-      "sl_pct": 0.4,
-      "score": 9.4,
-      "agree_txt": "62/76 indicators (82%)",
-      "groups": "Trend 25/26 | Momentum 21/24 | VolumeFlow 6/10 | Bands 6/8 | PriceAction 4/8",
-      "source": "OKX",
-      "timestamp": 1798279203.9943912,
-      "hit1": true,
-      "hit2": false
-    }
-  ],
+  "open_trades": [],
   "closed_trades": [
     {
       "symbol": "SEI/USDT",
@@ -656,6 +635,26 @@
       "timestamp": 1798058756.435119,
       "hit1": true,
       "hit2": true
+    },
+    {
+      "symbol": "NEO/USDT",
+      "direction": "SHORT",
+      "entry": 1.388,
+      "sl": 1.388,
+      "t1": 1.3819212104429108,
+      "t2": 1.3758424208858218,
+      "lock": "15m+5m BEARISH \ud83d\udcc9",
+      "vol": "8.1x \ud83d\udd25",
+      "t1_pct": 0.44,
+      "t2_pct": 0.88,
+      "sl_pct": 0.4,
+      "score": 9.4,
+      "agree_txt": "62/76 indicators (82%)",
+      "groups": "Trend 25/26 | Momentum 21/24 | VolumeFlow 6/10 | Bands 6/8 | PriceAction 4/8",
+      "source": "OKX",
+      "timestamp": 1798279203.9943912,
+      "hit1": true,
+      "hit2": false
     }
   ]
 }
