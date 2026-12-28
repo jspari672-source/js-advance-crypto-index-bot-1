@@ -36,48 +36,7 @@
     "ARB/USDT": 1798389007.4924784,
     "MAGIC/USDT": 1798389008.2362528
   },
-  "open_trades": [
-    {
-      "symbol": "ARB/USDT",
-      "direction": "SHORT",
-      "entry": 0.10299,
-      "sl": 0.10368102669099358,
-      "t1": 0.10222987063990707,
-      "t2": 0.10146974127981413,
-      "lock": "15m+5m BEARISH \ud83d\udcc9",
-      "vol": "4.9x \ud83d\udd25",
-      "t1_pct": 0.74,
-      "t2_pct": 1.48,
-      "sl_pct": 0.67,
-      "score": 9.5,
-      "agree_txt": "63/76 indicators (83%)",
-      "groups": "Trend 24/26 | Momentum 18/24 | VolumeFlow 9/10 | Bands 7/8 | PriceAction 5/8",
-      "source": "OKX",
-      "timestamp": 1798389001.8501546,
-      "hit1": false,
-      "hit2": false
-    },
-    {
-      "symbol": "MAGIC/USDT",
-      "direction": "SHORT",
-      "entry": 0.07737,
-      "sl": 0.07737,
-      "t1": 0.07691706015996325,
-      "t2": 0.07646412031992648,
-      "lock": "15m+5m BEARISH \ud83d\udcc9",
-      "vol": "1.0x \u2705",
-      "t1_pct": 0.59,
-      "t2_pct": 1.17,
-      "sl_pct": 0.53,
-      "score": 9.4,
-      "agree_txt": "61/76 indicators (80%)",
-      "groups": "Trend 24/26 | Momentum 21/24 | VolumeFlow 5/10 | Bands 5/8 | PriceAction 6/8",
-      "source": "OKX",
-      "timestamp": 1798389007.4919178,
-      "hit1": true,
-      "hit2": false
-    }
-  ],
+  "open_trades": [],
   "closed_trades": [
     {
       "symbol": "SEI/USDT",
@@ -698,6 +657,46 @@
       "timestamp": 1798279203.9943912,
       "hit1": true,
       "hit2": false
+    },
+    {
+      "symbol": "ARB/USDT",
+      "direction": "SHORT",
+      "entry": 0.10299,
+      "sl": 0.10299,
+      "t1": 0.10222987063990707,
+      "t2": 0.10146974127981413,
+      "lock": "15m+5m BEARISH \ud83d\udcc9",
+      "vol": "4.9x \ud83d\udd25",
+      "t1_pct": 0.74,
+      "t2_pct": 1.48,
+      "sl_pct": 0.67,
+      "score": 9.5,
+      "agree_txt": "63/76 indicators (83%)",
+      "groups": "Trend 24/26 | Momentum 18/24 | VolumeFlow 9/10 | Bands 7/8 | PriceAction 5/8",
+      "source": "OKX",
+      "timestamp": 1798389001.8501546,
+      "hit1": true,
+      "hit2": true
+    },
+    {
+      "symbol": "MAGIC/USDT",
+      "direction": "SHORT",
+      "entry": 0.07737,
+      "sl": 0.07737,
+      "t1": 0.07691706015996325,
+      "t2": 0.07646412031992648,
+      "lock": "15m+5m BEARISH \ud83d\udcc9",
+      "vol": "1.0x \u2705",
+      "t1_pct": 0.59,
+      "t2_pct": 1.17,
+      "sl_pct": 0.53,
+      "score": 9.4,
+      "agree_txt": "61/76 indicators (80%)",
+      "groups": "Trend 24/26 | Momentum 21/24 | VolumeFlow 5/10 | Bands 5/8 | PriceAction 6/8",
+      "source": "OKX",
+      "timestamp": 1798389007.4919178,
+      "hit1": true,
+      "hit2": true
     }
   ]
 }
