@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-28",
-  "daily_signals": 3,
+  "date": "2026-12-29",
+  "daily_signals": 0,
   "daily_losses": 0,
   "total_signals": 36,
   "cooldowns": {
@@ -38,26 +38,6 @@
     "LDO/USDT": 1798441210.3375957
   },
   "open_trades": [
-    {
-      "symbol": "AVAX/USDT",
-      "direction": "SHORT",
-      "entry": 5.587,
-      "sl": 5.587,
-      "t1": 5.558722167584707,
-      "t2": 5.530444335169415,
-      "lock": "15m+5m BEARISH \ud83d\udcc9",
-      "vol": "1.2x \u2705",
-      "t1_pct": 0.51,
-      "t2_pct": 1.01,
-      "sl_pct": 0.46,
-      "score": 9.6,
-      "agree_txt": "66/76 indicators (87%)",
-      "groups": "Trend 26/26 | Momentum 20/24 | VolumeFlow 7/10 | Bands 7/8 | PriceAction 6/8",
-      "source": "OKX",
-      "timestamp": 1798441201.5946481,
-      "hit1": true,
-      "hit2": false
-    },
     {
       "symbol": "ATOM/USDT",
       "direction": "SHORT",
@@ -759,6 +739,26 @@
       "timestamp": 1798441203.8811865,
       "hit1": true,
       "hit2": true
+    },
+    {
+      "symbol": "AVAX/USDT",
+      "direction": "SHORT",
+      "entry": 5.587,
+      "sl": 5.587,
+      "t1": 5.558722167584707,
+      "t2": 5.530444335169415,
+      "lock": "15m+5m BEARISH \ud83d\udcc9",
+      "vol": "1.2x \u2705",
+      "t1_pct": 0.51,
+      "t2_pct": 1.01,
+      "sl_pct": 0.46,
+      "score": 9.6,
+      "agree_txt": "66/76 indicators (87%)",
+      "groups": "Trend 26/26 | Momentum 20/24 | VolumeFlow 7/10 | Bands 7/8 | PriceAction 6/8",
+      "source": "OKX",
+      "timestamp": 1798441201.5946481,
+      "hit1": true,
+      "hit2": false
     }
   ]
 }
