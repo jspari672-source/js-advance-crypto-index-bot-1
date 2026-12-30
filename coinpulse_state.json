@@ -38,28 +38,7 @@
     "LDO/USDT": 1798441210.3375957,
     "NEAR/USDT": 1798583073.2708795
   },
-  "open_trades": [
-    {
-      "symbol": "NEAR/USDT",
-      "direction": "LONG",
-      "entry": 2.298,
-      "sl": 2.27308622615172,
-      "t1": 2.3254051512331078,
-      "t2": 2.352810302466216,
-      "lock": "15m+5m BULLISH \ud83d\ude80",
-      "vol": "2.8x \ud83d\udd25",
-      "t1_pct": 1.19,
-      "t2_pct": 2.39,
-      "sl_pct": 1.08,
-      "score": 9.4,
-      "agree_txt": "60/76 indicators (79%)",
-      "groups": "Trend 21/26 | Momentum 19/24 | VolumeFlow 7/10 | Bands 6/8 | PriceAction 7/8",
-      "source": "OKX",
-      "timestamp": 1798583063.5747705,
-      "hit1": false,
-      "hit2": false
-    }
-  ],
+  "open_trades": [],
   "closed_trades": [
     {
       "symbol": "SEI/USDT",
@@ -780,6 +759,26 @@
       "timestamp": 1798441202.4000046,
       "hit1": true,
       "hit2": false
+    },
+    {
+      "symbol": "NEAR/USDT",
+      "direction": "LONG",
+      "entry": 2.298,
+      "sl": 2.298,
+      "t1": 2.3254051512331078,
+      "t2": 2.352810302466216,
+      "lock": "15m+5m BULLISH \ud83d\ude80",
+      "vol": "2.8x \ud83d\udd25",
+      "t1_pct": 1.19,
+      "t2_pct": 2.39,
+      "sl_pct": 1.08,
+      "score": 9.4,
+      "agree_txt": "60/76 indicators (79%)",
+      "groups": "Trend 21/26 | Momentum 19/24 | VolumeFlow 7/10 | Bands 6/8 | PriceAction 7/8",
+      "source": "OKX",
+      "timestamp": 1798583063.5747705,
+      "hit1": true,
+      "hit2": true
     }
   ]
 }
